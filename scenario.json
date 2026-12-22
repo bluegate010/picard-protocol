@@ -278,6 +278,7 @@
       "display": "pinned"
     },
     "banana": {
+      "display": "audioOnly",
       "tone": "rise"
     },
     "alert": {

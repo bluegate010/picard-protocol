@@ -6,13 +6,15 @@ section{margin:8px 0;border-left:clamp(14px,6vw,92px) solid #948bdd;border-radiu
 button,input,select{font:inherit;border:0;border-radius:40px;padding:15px 22px;background:#ffb665;color:#0d0b1c;width:100%;margin:5px 0;text-transform:uppercase;text-align:right;touch-action:manipulation}button{cursor:pointer;font-weight:800}button:active{filter:brightness(1.4)}button:disabled,.dim{background:#474858;color:#bebdca}.blue{background:#94bfff}.violet{background:#c3abff}.red{background:#ff8878}.bright{background:#ffdf77}.flash{animation:pulse 1.5s steps(1,end) infinite;background:#ff9466}@keyframes pulse{50%{background:#ffdf77;box-shadow:0 0 18px #ffc267}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}.big button{min-height:17vh;border-radius:18px 64px 64px 18px;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}h2{margin:8px 0 20px;text-transform:uppercase;letter-spacing:-.03em}p{color:#c6c3eb}small{display:block;color:#a9baff;font:16px monospace;margin:15px 0}input{text-align:center;letter-spacing:.2em;background:#191b32;border:2px solid #ada4ed;color:white;font-size:34px}article{white-space:pre-line;color:#f4e5cd;font:500 clamp(18px,1.9vw,30px)/1.38 system-ui}svg{width:100%;max-height:54vh}.spin{animation:rotate 12s linear infinite;transform-origin:300px 200px}@keyframes rotate{to{transform:rotate(360deg)}}@media(max-width:580px){.big{grid-template-columns:1fr}.big button{min-height:11vh}button{padding:14px}section{padding-left:12px}}
 .panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw}.panes button{text-align:left;border-radius:12px;padding:16px;font-size:clamp(14px,1.8vw,23px);overflow-wrap:anywhere}.panes small{overflow-wrap:anywhere}
+button[data-op="home"]{text-align:left}
+.big .full-row{grid-column:1/-1}
 </style>
 <main><header>Enterprise • __ROLE__</header><section id="view">Linking…</section><footer id="link">Connecting</footer></main>
 <script>
 const role='__ROLE__',v=document.querySelector('#view'),statusBar=document.querySelector('#link')
 let s={},page='Main',code='',last='',busy=false,pending=[],target,enabled=false,active='',finished='',ctx,source,bed,timer
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const controls=location=>s.buttons.filter(b=>b.location===location).map(b=>btn(b.label,b.op,b.style)).join('')
+const controls=location=>s.buttons.filter(b=>b.location===location).map(b=>btn(b.label,b.op,b.style+(location==='footer'?' full-row':''))).join('')
 const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCase()+'" data-op="'+op+'" data-num="'+num+'" class="'+style+'" '+(off?'disabled':'')+'>'+escapeText(label)+'</button>'
 function render(){
  if(role==='bridge')return bridge()
@@ -30,7 +32,7 @@ function render(){
  let padReady=s.pad&&code!=='pad'
  let flash=s.sweep||highlight||(unread&&page!=='Comms')||(padReady&&page!=='Transporter')
  let html=page==='Main'?'':btn('‹ Main command','home',flash?'flash':'violet')
- if(page==='Main')html+='<h2>Command systems</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transport control','transport',padReady?'flash':'')+controls('main')+'</div><div class="big">'+controls('footer')+'</div>'
+ if(page==='Main')html+='<h2>Command systems</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transport control','transport',padReady?'flash':'')+controls('main')+controls('footer')+'</div>'
  if(page==='Comms'){
  let inbox=s.mail.map(([i,t,u])=>btn(t,'play',u?'flash':'blue',false,i)).join('')
  let out=controls('comms')

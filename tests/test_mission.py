@@ -35,7 +35,7 @@ class Mission(unittest.TestCase):
             e = self.send(role='bridge')['event']
             self.assertTrue(e, key)
             self.assertEqual(e['key'], key)
-            if key == 'incoming':
+            if key in ('incoming', 'banana'):
                 self.assertEqual(e['display'], 'audioOnly')
             if key == 'transport':
                 self.assertEqual(e['tone'], 'rise')
