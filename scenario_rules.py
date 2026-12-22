@@ -111,7 +111,7 @@ def _validate(cfg):
         check(re.fullmatch('[a-z][a-z0-9_-]*',op) and op not in reserved, f'invalid or duplicate button {op}')
         reserved.add(op)
         text(b,'label','title')
-        check(b['location'] in ('main','comms','footer') and b['style'] in ('flash','red','blue','violet',''), f'invalid button {op}')
+        check(b['location'] in ('main','comms','footer') and b['style'] in ('flash','bright','red','blue','violet',''), f'invalid button {op}')
         check(type(b['pin']) is bool and type(b['finish']) is bool, f'invalid flags for {op}')
         if b['pin']:
             text(cfg['lines'],b['event'])

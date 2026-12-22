@@ -73,8 +73,6 @@
   "messages": {
     "distress": {
       "title": "Outpost M",
-      "prefix": "Computer • Received at 0400 hours\n\n",
-      "intro": "archive",
       "received": "0400"
     },
     "kolob": {
@@ -121,7 +119,7 @@
         "completed": "kolob"
       },
       "location": "comms",
-      "style": "flash",
+      "style": "bright",
       "pin": true,
       "finish": true
     },
@@ -143,7 +141,7 @@
     {
       "op": "phaser",
       "event": "phaser",
-      "label": "Fire phasers",
+      "label": "Phasers",
       "title": "",
       "when": {},
       "location": "main",
@@ -276,9 +274,6 @@
     "incoming": {
       "display": "audioOnly"
     },
-    "archive": {
-      "display": "pinned"
-    },
     "specialists": {
       "display": "pinned"
     },
@@ -323,7 +318,13 @@
     "scan4": {
       "onComplete": [
         {
-          "deliver": "wave"
+          "after": 1,
+          "label": "Relay",
+          "actions": [
+            {
+              "deliver": "wave"
+            }
+          ]
         }
       ]
     },
@@ -396,7 +397,6 @@
   },
   "lines": {
     "incoming": "Incoming transmission.",
-    "archive": "Transmission received at 0400 hours.",
     "specialists": "See communications device.",
     "banana": "Transport complete. One banana received.",
     "alert": "Warning, proximity alert.",

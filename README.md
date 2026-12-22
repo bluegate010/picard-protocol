@@ -36,13 +36,13 @@ for none of them. Both accept a single ID or a list. An empty object always matc
 
 ### Actions
 
-Actions run in order. For example, this event delivers one message when its
+Actions run in order. For example, this event delivers one message one second after its
 playback finishes, even if the crew repeats the scan.
 
 ```json
 "scan4": {
   "onComplete": [
-    { "deliver": "wave" }
+    { "after": 1, "label": "Relay", "actions": [{ "deliver": "wave" }] }
   ]
 }
 ```

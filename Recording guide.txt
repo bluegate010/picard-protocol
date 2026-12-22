@@ -6,9 +6,6 @@ The specialist prompt is also shown as text. No separate closing cue.
 incoming.mp3
 Incoming transmission.
 
-archive.mp3
-Transmission received at 0400 hours.
-
 specialists.mp3
 See communications device.
 
@@ -107,6 +104,6 @@ transport.mp3  •  Delegates and gift. Transporter sound only.
 phaser.mp3  •  Phaser discharge.
 bridge.mp3  •  Optional looping ambient bed. A synthesized engine hum plays if absent.
 
-Archive plays immediately before distress. Read 0400 as zero four hundred.
+The distress recording starts directly with Outpost M. The inbox shows 0400.
 Scan numbers run from 0 (opening) to 7 (reintegration).
 
