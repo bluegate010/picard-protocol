@@ -30,6 +30,8 @@ class Devices(unittest.TestCase):
         with urlopen(base+'/setup',timeout=3) as response:
             pairing = response.read().decode()
             self.assertIn('href="/debug"',pairing)
+            self.assertNotIn('ENABLE SOUND',pairing)
+            self.assertIn('href="/'+next(k for k,r in app['roles'].items() if r=='bridge')+'">OPEN BRIDGE',pairing)
             self.assertEqual(pairing.count('<svg'),2)
         with urlopen(base+'/debug',timeout=3) as response:
             frames = re.findall(r'<iframe [^>]*src="(/[^"]+)"',response.read().decode())

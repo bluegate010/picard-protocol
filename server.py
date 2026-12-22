@@ -291,14 +291,14 @@ def pairing_page(base):
     for token,role in roles.items():
         url=base+'/'+token
         if role=='bridge':
-            bridge=url
+            bridge='/'+token
             continue
         qr=qrcode.QRCode(border=4)
         qr.add_data(url)
         grid=qr.get_matrix()
         setup+=f'<div style="display:inline-block;margin:18px">{role.upper()}<br><svg width="290" height="290" viewBox="0 0 {len(grid)} {len(grid)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/>'
         setup+=''.join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for y,row in enumerate(grid) for x,v in enumerate(row) if v)+'</svg></div>'
-    setup+=f'<p><a style="color:white" href="{bridge}">OPEN BRIDGE  →  ENABLE SOUND</a></p>'
+    setup+=f'<p><a style="color:white" href="{bridge}">OPEN BRIDGE</a></p>'
     return setup + '<p><a style="color:#abcaff" href="/debug">DEBUG • OPEN ALL THREE VIEWS</a></p>'
 
 

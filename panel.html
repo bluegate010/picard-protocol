@@ -15,7 +15,7 @@ function updateClock(){
  if(clock)clock.textContent=new Date().toTimeString().slice(0,5)
 }
 updateClock()
-let s={},page='Main',code='',last='',busy=false,pending=[],target,enabled=false,active='',finished='',ctx,source,bed,timer
+let s={},page='Main',code='',last='',busy=false,pending=[],target,active='',finished='',ctx,source,bed,timer
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const controls=location=>s.buttons.filter(b=>b.location===location).map(b=>btn(b.label,b.op,b.style+(location==='footer'?' full-row':''))).join('')
 const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCase()+'" data-op="'+op+'" data-num="'+num+'" class="'+style+'" '+(off?'disabled':'')+'>'+escapeText(label)+'</button>'
@@ -70,7 +70,6 @@ v.oninput=e=>{
 v.onclick=e=>{
  let b=e.target.closest('button');if(!b)return
  let op=b.dataset.op
- if(op==='enable'){enable();return}
  if(['home','comms','transport','pad'].includes(op)){
  if(page==='Comms'&&op==='home')pending.push({op:'leave'})
  page=op==='home'?'Main':op==='comms'?'Comms':'Transporter'
@@ -87,7 +86,7 @@ function frameAlert(on,elapsed=0){
  if(!frame)return
  if(on&&!frame.classList.contains('alerting'))frame.style.setProperty('--phase',(-elapsed)+'s')
  frame.classList.toggle('alerting',on)
- statusBar.textContent=on?'Proximity alert':s.paused?'Paused':'Systems nominal'
+ statusBar.textContent=role==='bridge'&&['suspended','interrupted'].includes(ctx?.state)?'Click anywhere for sound':on?'Proximity alert':s.paused?'Paused':'Systems nominal'
 }
 async function sync(){
  if(busy)return
@@ -181,8 +180,15 @@ function engineHum(){
 function ambientLevel(){
  return s.lost||s.ended||s.event?.mute?0:s.event?.id?0.025:.12
 }
-function enable(){
- ctx=new AudioContext();ctx.resume();enabled=true;bridge()
+function startAudio(){
+ ctx=new AudioContext()
+ const resume=()=>{
+   if(ctx.state!=='running')ctx.resume().catch(console.warn)
+ }
+ // Keep the display live even when autoplay needs a gesture.
+ for(const type of ['click','keydown'])document.addEventListener(type,resume)
+ ctx.onstatechange=()=>{frameAlert(!!playing);if(ctx.state==='running')bridge()}
+ resume()
  load(s.ambient).then(x=>{
    bed=ctx.createBufferSource()
    bed.buffer=x||engineHum()
@@ -221,11 +227,15 @@ function show(d){
  window.scrollTo(0,0)
 }
 function bridge(){
- if(!enabled){if(!v.querySelector('button'))v.innerHTML=btn('Enable sound • Open bridge','enable');return}
  let e=s.event,id=e?.id||''
  let pin=e?.display==='pinned'
  if(!id||pin)show(s.display)
  if(e?.display==='overlay')show(s.display||(e.title?e:null))
+ if(!ctx)startAudio()
+ if(ctx.state==='suspended'||ctx.state==='interrupted'){
+   if(!pin&&e&&e.display!=='overlay'&&e.display!=='audioOnly')show(e.title?e:null)
+   return
+ }
  if(bed)bed.volume.setTargetAtTime(ambientLevel(),ctx.currentTime,.04)
  if(id===active){
  if(id&&finished===id&&!s.paused)pending.push({op:'ack',id})

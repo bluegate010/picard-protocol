@@ -9,20 +9,20 @@ Keep all devices awake and the bridge tab visible. Use a separate phone for Face
    Run python3 server.py and allow local connections. Leave Terminal open.
 2  Scan CREW on the iPad and GM on the private iPhone. If needed, use the full
    addresses in Terminal. Relaunching generates new addresses. Open the bridge
-   link on the Mac in Chrome and click Enable sound. Check both devices online
+   link on the Mac in Chrome. If prompted in the footer, click anywhere on
+   the Bridge for sound. Check both devices online
    on GM. Try phasers, a scan and the archived call. Check volume.
 3  Use Manual controls > Reset mission before play. Return the crew to Main command.
    The clock starts at reset. The archived call waits silently. The crew taps
    Comms, then the message. Everything else arrives with an incoming announcement.
    Wait for playback to finish before requesting another sound or action.
 4  For final audio, see Recording guide.txt. Add MP3s before opening the bridge,
-   then reload and enable sound. Missing files use browser speech, text or tones.
+   then reload and check volume. Missing files use browser speech, text or tones.
    If speech is unavailable, read the displayed script. Missing bridge.mp3 uses a synthesized hum.
    Edit scenario.json for script or coordinate changes, then restart and reset.
 
 SINGLE-TAB REHEARSAL
-On the Mac pairing screen, select DEBUG • OPEN ALL THREE VIEWS. Enable sound on
-Bridge. Use Crew and GM alongside it. These panels control the live session
+On the Mac pairing screen, select DEBUG • OPEN ALL THREE VIEWS. Use Crew and GM alongside it. These panels control the live session
 and count as connected devices. Close other Bridge tabs to avoid duplicate audio.
 Choose Back to pairing before connecting physical devices. Reset before play.
 
@@ -55,7 +55,7 @@ clip skips one item and applies its consequences. Forced advance bypasses the
 current prerequisite. Use it only after reading any missed dialogue aloud.
 Before… restores a checkpoint before that GM cue. It removes later checkpoints.
 Check physical props separately. For network loss, reopen the same address.
-For a server restart, pair again and enable sound. session-v4.json keeps progress.
+For a server restart, pair again and check volume. session-v4.json keeps progress.
 An interrupted clip may restart. If the bridge is down, use the recording guide
 and Finish current clip on GM. If the whole system fails, run the five GM beats aloud.
 Stop with Control-C in Terminal. Keep session-v4.json private.
