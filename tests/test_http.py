@@ -1,6 +1,7 @@
 """Local smoke test for the pairing URLs, reconnects and role boundaries."""
 import json
 import os
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -17,15 +18,24 @@ class Devices(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.addCleanup(os.chdir, os.getcwd())
-        for name in ('server.py','scenario.json','panel.html'):
+        for name in ('server.py','scenario.json','panel.html','debug.html'):
             shutil.copy(ROOT/name, tmp.name)
         app = runpy.run_path(str(Path(tmp.name)/'server.py'))
         server = app['ThreadingHTTPServer'](('127.0.0.1',0),app['Handler'])
+        base = f'http://127.0.0.1:{server.server_port}'
+        server.setup = app['pairing_page'](base)
         threading.Thread(target=server.serve_forever,daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        base = f'http://127.0.0.1:{server.server_port}'
-        urls = {r:f'{base}/{k}' for k,r in app['roles'].items()}
+        with urlopen(base+'/setup',timeout=3) as response:
+            pairing = response.read().decode()
+            self.assertIn('href="/debug"',pairing)
+            self.assertEqual(pairing.count('<svg'),2)
+        with urlopen(base+'/debug',timeout=3) as response:
+            frames = re.findall(r'<iframe [^>]*src="(/[^"]+)"',response.read().decode())
+        self.assertEqual(len(frames),3)
+        urls = dict(zip(('bridge','crew','gm'),[base+path for path in frames]))
+        self.assertEqual(urls,{r:f'{base}/{k}' for k,r in app['roles'].items()})
 
         def post(role, **data):
             req = Request(urls[role],json.dumps(data).encode(),headers={'Origin':base})

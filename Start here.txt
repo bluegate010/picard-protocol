@@ -20,6 +20,12 @@ Keep all devices awake and the bridge tab visible. Use a separate phone for Face
    If speech is unavailable, read the displayed script. Music and ambience require MP3s.
    Edit scenario.json for script or coordinate changes, then restart and reset.
 
+SINGLE-TAB REHEARSAL
+On the Mac pairing screen, select DEBUG • OPEN ALL THREE VIEWS. Enable sound on
+Bridge. Use Crew and GM alongside it. These panels control the live session
+and count as connected devices. Close other Bridge tabs to avoid duplicate audio.
+Choose Back to pairing before connecting physical devices. Reset before play.
+
 AUTOMATIC SEQUENCE
 The transporter works immediately. Listen for the effect. Pass the banana on
 742–961 and have both delegates enter on 874–296. No GM phone notification.

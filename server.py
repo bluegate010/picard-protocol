@@ -242,10 +242,37 @@ def state(role, a):
     return out
 
 
+def pairing_page(base):
+    setup='<body style="background:#101423;color:#ffc27a;text-align:center;font:21px system-ui"><h2>04 / PRIVATE PAIRING</h2>'
+    for token,role in roles.items():
+        url=base+'/'+token
+        if role=='bridge':
+            bridge=url
+            continue
+        qr=qrcode.QRCode(border=4)
+        qr.add_data(url)
+        grid=qr.get_matrix()
+        setup+=f'<div style="display:inline-block;margin:18px">{role.upper()}<br><svg width="290" height="290" viewBox="0 0 {len(grid)} {len(grid)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/>'
+        setup+=''.join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for y,row in enumerate(grid) for x,v in enumerate(row) if v)+'</svg></div>'
+    setup+=f'<p><a style="color:white" href="{bridge}">OPEN BRIDGE  →  ENABLE SOUND</a></p>'
+    return setup + '<p><a style="color:#abcaff" href="/debug">DEBUG • OPEN ALL THREE VIEWS</a></p>'
+
+
+def debug_page():
+    page = Path('debug.html').read_text(encoding='utf8')
+    for token, role in roles.items():
+        page = page.replace(f'__{role}__', token)
+    return page
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
-        if self.path=='/setup' and self.client_address[0]=='127.0.0.1':return self.send(setup.encode(),'text/html')
+        if self.path in ('/setup', '/debug'):
+            if self.client_address[0] != '127.0.0.1':
+                return self.send_error(404)
+            page = self.server.setup if self.path == '/setup' else debug_page()
+            return self.send(page.encode(), 'text/html; charset=utf-8')
         token,_,part=self.path[1:].partition('/')
         role=roles.get(token)
         if not role:return self.send_error(404)
@@ -266,6 +293,8 @@ class Handler(BaseHTTPRequestHandler):
     def send(self,data,mime):
         self.send_response(200)
         self.send_header('Content-Type',mime)
+        if self.path in ('/setup', '/debug'):
+            self.send_header('Content-Security-Policy', "frame-ancestors 'none'")
         self.send_header('Cache-Control','no-store')
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
@@ -279,18 +308,8 @@ if __name__=='__main__':
     if not ip or ip=='127.0.0.1':ip=socket.gethostbyname(socket.gethostname())
     server=ThreadingHTTPServer(('',0),Handler)
     base=f'http://{ip}:{server.server_port}'
-    setup='<body style="background:#101423;color:#ffc27a;text-align:center;font:21px system-ui"><h2>04 / PRIVATE PAIRING</h2>'
-    for token,role in roles.items():
-        url=base+'/'+token
-        print(role,url,flush=True)
-        if role=='bridge':
-            bridge=url
-            continue
-        qr=qrcode.QRCode(border=4)
-        qr.add_data(url)
-        grid=qr.get_matrix()
-        setup+=f'<div style="display:inline-block;margin:18px">{role.upper()}<br><svg width="290" height="290" viewBox="0 0 {len(grid)} {len(grid)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/>'
-        setup+=''.join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for y,row in enumerate(grid) for x,v in enumerate(row) if v)+'</svg></div>'
-    setup+=f'<p><a style="color:white" href="{bridge}">OPEN BRIDGE  →  ENABLE SOUND</a></p>'
+    for token, role in roles.items():
+        print(role, base+'/'+token, flush=True)
+    server.setup = pairing_page(base)
     webbrowser.open(f'http://127.0.0.1:{server.server_port}/setup')
     server.serve_forever()
