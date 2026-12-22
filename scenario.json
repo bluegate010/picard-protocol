@@ -74,25 +74,26 @@
     "distress": {
       "title": "Outpost M",
       "prefix": "Computer • Received at 0400 hours\n\n",
-      "intro": "archive"
+      "intro": "archive",
+      "received": "0400"
     },
     "kolob": {
       "title": "Kolob Prime"
     },
     "components": {
-      "title": "Engineering"
+      "title": "Relay"
     },
     "repair": {
-      "title": "Engineering"
+      "title": "Relay"
     },
     "wave": {
-      "title": "Engineering"
+      "title": "Relay"
     },
     "farewell": {
-      "title": "Engineering"
+      "title": "Relay"
     },
     "return": {
-      "title": "Unidentified transmission"
+      "title": "[Unidentified]"
     }
   },
   "buttons": [
@@ -272,7 +273,7 @@
   },
   "events": {
     "incoming": {
-      "display": "overlay"
+      "display": "audioOnly"
     },
     "archive": {
       "display": "pinned"

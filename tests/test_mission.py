@@ -1,5 +1,6 @@
 """Run the same rehearsal against 3.1 and the declarative engine."""
 import os
+import time
 import runpy
 import shutil
 import tempfile
@@ -34,6 +35,8 @@ class Mission(unittest.TestCase):
             e = self.send(role='bridge')['event']
             self.assertTrue(e, key)
             self.assertEqual(e['key'], key)
+            if key == 'incoming':
+                self.assertEqual(e['display'], 'audioOnly')
             if key == 'transport':
                 self.assertEqual(e['tone'], 'rise')
             if key == 'armed':
@@ -65,11 +68,14 @@ class Mission(unittest.TestCase):
         self.send('energize', code='874296')
         self.drain()
         scan(0)
-        self.send('play', num=0)
+        self.assertEqual(self.send()['mail'][0], [0, '0400 • Outpost M', True])
+        self.assertFalse(self.send('play', num=0)['mail'][0][2])
         intro = self.send(role='bridge')['event']
         self.assertEqual(intro['key'], 'archive')
+        self.assertEqual(intro['body'], 'Transmission received at 0400 hours.')
         self.send('ack','bridge',id=intro['id'])
         self.assertNotIn('specialists', buttons())
+        self.assertTrue(self.send(role='bridge')['event']['body'].startswith('Any Federation vessel'))
         self.drain('distress')
         self.assertIn('specialists', buttons())
         play(0)
@@ -85,6 +91,9 @@ class Mission(unittest.TestCase):
         self.send('pause','gm')
         self.now.return_value += 1
         self.drain('incoming')
+        stamp = time.strftime('%H%M', time.localtime(self.now.return_value))
+        self.now.return_value += 120
+        self.assertEqual(self.send()['mail'][1][1], stamp+' • Kolob Prime')
         play(1, 'kolob')
         scan(1)
         for code, key in [('742961','banana'),('874296','transport')]:
@@ -117,11 +126,12 @@ class Mission(unittest.TestCase):
         advance(4)
         play(6, 'return')
         scan(7)
-        self.assertEqual([m[1] for m in self.send()['mail']],
-                         ['Outpost M','Kolob Prime'] + ['Engineering']*4 + ['Unidentified transmission'])
+        self.assertEqual([m[1][7:] for m in self.send()['mail']],
+                         ['Outpost M','Kolob Prime'] + ['Relay']*4 + ['[Unidentified]'])
         self.assertTrue(self.send()['pad'])
         self.send('energize', code='pad')
         self.drain('transport')
+        self.assertTrue(self.send()['padUsed'])
         self.assertEqual(self.send('next','gm')['n'],5)
         self.assertIn('land', buttons())
         self.drain('armed')

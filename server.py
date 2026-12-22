@@ -22,8 +22,13 @@ seen = {}
 screen = 'Main'
 
 
+def receipt(key):
+    return messages[key].get('received') or time.strftime('%H%M', time.localtime(time.time()))
+
+
 def fresh():
     return dict(scenario=scenario_id, n=0, display=None, timers=[], done=[], mail=list(cfg['initialMail']),
+                received={k: receipt(k) for k in cfg['initialMail']},
                 queue=[], rev=0, start=time.time(), paused=False, ended=False)
 
 
@@ -77,6 +82,7 @@ def run(actions):
             if key not in s['mail']:
                 cue(cfg['notification'])
                 s['mail'].append(key)
+                s['received'][key] = receipt(key)
         elif 'cue' in action:
             cue(action['cue'], action.get('title',''), action.get('finish',False))
         elif 'mark' in action:
@@ -182,8 +188,8 @@ def action(role, a):
         s['display'] = dict(title=title, body=body)
         if key not in s['done']:
             if 'intro' in message:
-                cue(message['intro'], title, body=body)
-            cue(key, title, True, body)
+                cue(message['intro'], title)
+            cue(key, title, True)
     elif op == 'energize':
         for route in available('routes'):
             if route['code'] == a.get('code'):
@@ -226,12 +232,15 @@ def state(role, a):
         routes = available('routes')
         pad = next((r['label'] for r in routes if r['code']=='pad'), '')
         # Lock navigation as soon as the closing clip starts, before its acknowledgment.
+        pending = {clip['finish'] for clip in q}
+        pad_used = any(r['code']=='pad' and r['event'] in done for r in cfg['routes'])
         finishing = q and events.get(q[0]['finish'], {}).get('onComplete', [])
         out.update(locked=s['ended'] or any(a.get('end') for a in finishing),
-                   mail=[[i, messages[k]['title'], k not in done] for i,k in enumerate(s['mail'])],
+                   mail=[[i, s['received'][k] + ' • ' + messages[k]['title'],
+                          k not in done and k not in pending] for i,k in enumerate(s['mail'])],
                    buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')],
                    warning=views['inhibit']['text'] if matches(views['inhibit']['when']) else '',
-                   pad=pad, valid=any(r['code']==a.get('code') for r in routes),
+                   pad=pad, padUsed=pad_used and not routes, valid=any(r['code']==a.get('code') for r in routes),
                    target=[r['event'] for r in routes], sweep=matches(cfg['sensors']['flashWhen']),
                    sensorLabel=cfg['sensors']['label'])
     else:

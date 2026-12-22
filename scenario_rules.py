@@ -70,13 +70,15 @@ def _validate(cfg):
         event(k)
         text(m,'title')
         text(cfg['lines'],k)
+        if 'received' in m:
+            check(re.fullmatch(r'(?:[01][0-9]|2[0-3])[0-5][0-9]',m['received']), f'invalid receipt time for {k}')
         if 'prefix' in m:
             text(m,'prefix')
         if 'intro' in m:
             event(m['intro'])
     for k,v in events.items():
         check(not set(v)-{'display','audio','mute','tone','onComplete'}, f'unknown event field on {k}')
-        check(v.get('display') in (None,'pinned','overlay'), f'invalid display on {k}')
+        check(v.get('display') in (None,'pinned','overlay','audioOnly'), f'invalid display on {k}')
         check(v.get('tone') in (None,'shortDown','longDown','warning','rise'), f'invalid tone on {k}')
         check(type(v.get('mute',False)) is bool, f'invalid mute on {k}')
         actions(v.get('onComplete',[]))

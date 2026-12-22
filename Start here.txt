@@ -17,7 +17,7 @@ Keep all devices awake and the bridge tab visible. Use a separate phone for Face
    Wait for playback to finish before requesting another sound or action.
 4  For final audio, see Recording guide.txt. Add MP3s before opening the bridge,
    then reload and enable sound. Missing files use browser speech, text or tones.
-   If speech is unavailable, read the displayed script. Music and ambience require MP3s.
+   If speech is unavailable, read the displayed script. Missing bridge.mp3 uses a synthesized hum.
    Edit scenario.json for script or coordinate changes, then restart and reset.
 
 SINGLE-TAB REHEARSAL
