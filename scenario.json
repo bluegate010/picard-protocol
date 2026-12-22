@@ -369,7 +369,7 @@
           "when": {
             "completed": "alert"
           },
-          "mode": "online",
+          "mode": "wave",
           "status": "Proximity alert",
           "readings": [
             [
@@ -443,7 +443,12 @@
     "alert": {
       "display": "overlay",
       "tone": "warning",
-      "frameAlert": true
+      "frameAlert": true,
+      "onComplete": [
+        {
+          "display": null
+        }
+      ]
     },
     "pocket": {
       "display": "pinned",
@@ -509,11 +514,9 @@
           "label": "Alert",
           "actions": [
             {
-              "mark": "alert"
-            },
-            {
               "cue": "alert",
-              "title": "PROXIMITY ALERT"
+              "title": "PROXIMITY ALERT",
+              "finish": true
             }
           ]
         }
