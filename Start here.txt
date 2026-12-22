@@ -51,8 +51,7 @@ GM WATCH • FIVE ADVANCES
    Seven seconds later the Bridge welcomes the crew to Kolob. Audio continues.
 
 RECOVERY
-Pause holds countdowns, new actions and the clock. The current clip can finish. Finish current
-clip skips one item and applies its consequences. Forced advance bypasses the
+Finish current clip skips one item and applies its consequences. Forced advance bypasses the
 current prerequisite. Use it only after reading any missed dialogue aloud.
 Before… restores a checkpoint before that GM cue. It removes later checkpoints.
 Check physical props separately. For network loss, reopen the same address.
