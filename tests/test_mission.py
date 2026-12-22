@@ -191,7 +191,12 @@ class Mission(unittest.TestCase):
         self.assertIn('land', buttons())
         self.drain('armed')
         self.assertFalse(self.send()['locked'])
-        self.assertTrue(self.send('land')['locked'])
+        landing_controls = self.send()['buttons']
+        def assert_locked(crew):
+            self.assertTrue(crew['locked'])
+            self.assertEqual(crew['buttons'], landing_controls)
+
+        assert_locked(self.send('land'))
         landing = self.send(role='bridge')['event']
         self.assertFalse(self.send(role='gm')['clipPlaying'])
         self.send(role='bridge',clip=landing['id'])
@@ -202,7 +207,9 @@ class Mission(unittest.TestCase):
         bridge = self.send(role='bridge')
         self.assertTrue(bridge['showEnding'])
         self.assertEqual(bridge['event']['id'],landing['id'])
+        assert_locked(self.send())
         self.drain('landing')
+        assert_locked(self.send())
         self.assertFalse(self.send(role='gm')['clipPlaying'])
         self.send('restore','gm',num=4)
         self.assertFalse(self.send(role='bridge')['showEnding'])

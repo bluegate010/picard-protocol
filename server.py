@@ -274,11 +274,12 @@ def state(role, a):
         finishing = q and events.get(q[0]['finish'], {}).get('onComplete', [])
         if alert_started is not None and time.time()-seen.get('bridge',0) < 2:
             out['alertElapsed'] = time.monotonic()-alert_started
-        out.update(locked=s['ended'] or any(a.get('end') for a in finishing),
+        locked = s['ended'] or any(a.get('end') for a in finishing)
+        out.update(locked=locked,
                    mail=[[i, s['received'][k] + ' • ' + messages[k]['title'],
                           k not in done and k not in pending] for i,k in enumerate(s['mail'])],
                    buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')
-                            if b['event'] not in pending],
+                            if locked or b['event'] not in pending],
                    warning=views['inhibit']['text'] if matches(views['inhibit']['when']) else '',
                    pad=pad, padUsed=pad_used and not routes, valid=any(r['code']==a.get('code') for r in routes),
                    target=[r['event'] for r in routes], sweep=matches(cfg['sensors']['flashWhen']) and sensor_event() not in pending,
