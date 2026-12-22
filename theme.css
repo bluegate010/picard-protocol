@@ -55,6 +55,8 @@ input{text-align:center;min-width:0;border-radius:0;letter-spacing:.18em;backgro
  border-bottom:4px solid var(--iris);color:white;font-size:clamp(34px,5vw,72px)}
 svg.chart{width:100%;max-height:63vh;display:block;font-family:var(--type);text-transform:uppercase}
 .chart .wave{animation:advance 3.4s linear infinite}
+.chart .passage{animation:crossPlot 4s linear forwards}
+@keyframes crossPlot{from{transform:translateX(12px)}to{transform:translateX(730px)}}
 .chart .contacts{animation:acquire .5s ease-out}
 @keyframes advance{
  0%{transform:translateX(0);opacity:1}
@@ -73,7 +75,7 @@ svg.chart{width:100%;max-height:63vh;display:block;font-family:var(--type);text-
 }
 @media(prefers-reduced-motion:reduce){.alerting :is(header,aside,footer){animation:none}}
 @keyframes acquire{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.chart *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chart *{animation:none!important}.chart .passage{display:none}}
 @media(max-width:650px){
  :root{--rail:32px;--curve:18px}
  header i,footer i,aside time,aside span{display:none}

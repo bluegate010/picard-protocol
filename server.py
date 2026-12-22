@@ -122,11 +122,20 @@ def tick():
         run(s['timers'].pop(0)['actions'])
 
 
+def chart_state():
+    chart = cfg['views'].get('chart')
+    if chart:
+        return next(item for item in chart['states'] if matches(item['when']))
+    return {}
+
+
 def advance():
     n = s['n']
     history[str(n)] = deepcopy(s)
+    previous = chart_state().get('mode')
     s['n'] += 1
     run(steps[n+1].get('onEnter', []))
+    s['transition'] = dict(previous=previous, started=time.time())
 
 
 def gm(op, a):
@@ -238,7 +247,11 @@ def state(role, a):
     if role == 'bridge':
         if 'chart' in views:
             chart = views['chart']
-            current = next(item for item in chart['states'] if matches(item['when']))
+            current = chart_state()
+            if 'transition' in s:
+                transition = s['transition']
+                out['previousMode'] = transition['previous']
+                out['stageAge'] = max(0, time.time()-transition['started'])
             out['chart'] = dict(labels=chart['labels'], mode=current['mode'],
                                 status=current['status'], readings=current['readings'])
         out.update(event=q[0] if q else None, display=s['display'],

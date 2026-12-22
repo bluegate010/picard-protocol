@@ -109,6 +109,8 @@ function chart(){
  if(!data)return ''
  const {mode,labels}=data
  const lost=mode==='absent',warning=mode==='wave',linked=mode==='array'
+ // Keep elapsed time outside the render key so polling cannot restart the pass.
+ const crossing=lost&&s.previousMode==='wave'&&s.stageAge<4
  const color=lost||warning?'#f88':mode==='offline'?'#f96':'#fc6'
  const text=(x,y,label,size=24,fill='#fc6')=>
    '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'">'+escapeText(label)+'</text>'
@@ -140,8 +142,10 @@ function chart(){
      <circle cx="569" cy="301" r="14"/><path d="M546 301h46M569 278v46"/>
    </g>
    ${text(45,84,labels.planet,26,'#c9f')}${text(520,48,labels.relay,25,color)}${text(620,380,labels.outpost,24,'#c9c')}
-   ${warning?'<path class="wave" d="M25 130Q125 230 42 358M44 130Q144 230 61 358M63 130Q163 230 80 358" stroke="#f88" stroke-width="4" fill="none"/>':''}
  </g>`}
+ ${warning||crossing?`
+ <defs><clipPath id="plot"><rect width="728" height="470"/></clipPath></defs>
+ <g clip-path="url(#plot)"><path class="${warning?'wave':'passage'}" style="animation-delay:${warning?0:-s.stageAge}s" d="M25 130Q125 230 42 358M44 130Q144 230 61 358M63 130Q163 230 80 358" stroke="#f88" stroke-width="4" fill="none"/></g>`:''}
  <path fill="#fd8" d="M171 323l33-13-14 32-4-17Z"/>
  <path d="M177 337L128 389H40" fill="none" stroke="#fc6" stroke-width="2"/>
  ${text(40,417,labels.ship)}
