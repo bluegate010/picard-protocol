@@ -19,6 +19,8 @@ save = Path('session-v4.json')
 lock = threading.Lock()
 roles = {secrets.token_hex(12): r for r in ('bridge','crew','gm')}
 seen = {}
+# Playback is transient. Never resume a flashing frame from a saved checkpoint.
+alert_started = None
 screen = 'Main'
 
 
@@ -68,7 +70,7 @@ def cue(key, title='', finish=False, body=None):
     event = events[key]
     audio = event.get('audio', key)
     s['queue'].append(dict(
-        id=secrets.token_hex(8), key=audio, title=title,
+        id=secrets.token_hex(8), key=audio, title=title, frameAlert=event.get('frameAlert', False),
         finish=key if finish else '', body=cfg['lines'].get(audio,'') if body is None else body,
         display=event.get('display'), mute=event.get('mute',False), tone=event.get('tone', events.get(audio, {}).get('tone'))))
 
@@ -208,7 +210,7 @@ def action(role, a):
 
 
 def state(role, a):
-    global screen
+    global screen, alert_started
     if s['timers'] and not s['paused'] and s['timers'][0]['due'] <= time.time():
         tick()
         s['rev'] = secrets.token_hex(6)
@@ -223,6 +225,13 @@ def state(role, a):
             s['rev'] = secrets.token_hex(6)
             persist()
     n, q, done = s['n'], s['queue'], s['done']
+    if not q or not q[0].get('frameAlert'):
+        alert_started = None
+    elif role == 'bridge' and 'playing' in a:
+        if a['playing'] != q[0]['id']:
+            alert_started = None
+        elif alert_started is None:
+            alert_started = time.monotonic()
     views = cfg['views']
     out = dict(rev=s['rev'], paused=bool(s['paused']), busy=bool(q), ended=s['ended'],
                ending=views['ending'])
@@ -242,6 +251,8 @@ def state(role, a):
         pending = {clip['finish'] for clip in q}
         pad_used = any(r['code']=='pad' and r['event'] in done for r in cfg['routes'])
         finishing = q and events.get(q[0]['finish'], {}).get('onComplete', [])
+        if alert_started is not None and time.time()-seen.get('bridge',0) < 2:
+            out['alertElapsed'] = time.monotonic()-alert_started
         out.update(locked=s['ended'] or any(a.get('end') for a in finishing),
                    mail=[[i, s['received'][k] + ' • ' + messages[k]['title'],
                           k not in done and k not in pending] for i,k in enumerate(s['mail'])],

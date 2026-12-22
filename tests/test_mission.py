@@ -122,7 +122,16 @@ class Mission(unittest.TestCase):
         self.assertEqual(chart()['mode'], 'online')
         scan(3)
         self.now.return_value += 5
+        alert = self.send(role='bridge')['event']
+        self.assertTrue(alert['frameAlert'])
+        self.assertNotIn('alertElapsed',self.send())
+        self.send(role='bridge', playing=alert['id'])
+        self.assertIn('alertElapsed',self.send())
+        self.assertNotIn('alertElapsed',self.send(role='gm'))
+        self.send(role='bridge', playing='')
+        self.assertNotIn('alertElapsed',self.send())
         self.drain('alert')
+        self.assertNotIn('alertElapsed',self.send())
         self.assertEqual(chart()['status'], 'Proximity alert')
         self.assertTrue(self.send()['sweep'])
         self.assertFalse(self.send('scan')['sweep'])

@@ -81,18 +81,26 @@ v.onclick=e=>{
  if(['reset','restore','override'].includes(op)&&!confirm(b.textContent+'?'))return
  pending.push({op,num:Number(b.dataset.num),rev:s.rev,code});sync()
 }
+let playing=''
+function frameAlert(on,elapsed=0){
+ const frame=document.querySelector('main')
+ if(!frame)return
+ if(on&&!frame.classList.contains('alerting'))frame.style.setProperty('--phase',(-elapsed)+'s')
+ frame.classList.toggle('alerting',on)
+ statusBar.textContent=on?'Proximity alert':s.paused?'Paused':'Systems nominal'
+}
 async function sync(){
  if(busy)return
  busy=true
  let a=pending.shift()||{},requested=code
  let c=new AbortController(),timeout=setTimeout(()=>c.abort(),3000)
  try{
- let r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen:page,code,...a}),signal:c.signal})
+ let r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen:page,code,playing:role==='bridge'?playing:undefined,...a}),signal:c.signal})
  s=await r.json()
  if(requested!==code)s.valid=false
- statusBar.textContent=s.paused?'Paused':'Systems nominal'
+ frameAlert(role==='crew'?s.alertElapsed!=null:!!playing,s.alertElapsed)
  render()
- }catch(err){statusBar.textContent='Reconnecting…';console.warn(err)}
+ }catch(err){frameAlert(false);statusBar.textContent='Reconnecting…';console.warn(err)}
  finally{busy=false;clearTimeout(timeout);if(pending.length)sync()}
 }
 // One schematic projection. Only the current state is sent to the bridge.
@@ -219,14 +227,24 @@ function bridge(){
  if(id&&finished===id&&!s.paused)pending.push({op:'ack',id})
  return
  }
+ if(playing){playing='';frameAlert(false)}
  active=id;finished='';clearTimeout(timer)
  if(source){source.onended=null;source.stop();source=null}
  window.speechSynthesis?.cancel()
  if(!id)return
  if(!pin&&e.display!=='overlay'&&e.display!=='audioOnly')show(e.title?e:null)
- const finish=()=>{if(active===id)finished=id}
+ const finish=()=>{
+   if(active!==id||finished===id)return
+   finished=id
+   if(playing===id){
+     playing=''
+     frameAlert(false)
+     sync()
+   }
+ }
  load(e.key).then(buf=>{
  if(active!==id)return
+ if(e.frameAlert){playing=id;frameAlert(true);sync()}
  if(buf){source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);source.onended=finish;source.start();return}
  let delay=e.tone?tone(e.tone):0
  timer=setTimeout(()=>{

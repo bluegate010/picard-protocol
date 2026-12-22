@@ -442,7 +442,8 @@
     },
     "alert": {
       "display": "overlay",
-      "tone": "warning"
+      "tone": "warning",
+      "frameAlert": true
     },
     "pocket": {
       "display": "pinned",

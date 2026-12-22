@@ -54,9 +54,24 @@ button[data-op="home"]{text-align:left;border-radius:60px 0 0 60px;margin:0 0 1.
 input{text-align:center;min-width:0;border-radius:0;letter-spacing:.18em;background:#191b32;
  border-bottom:4px solid var(--iris);color:white;font-size:clamp(34px,5vw,72px)}
 svg.chart{width:100%;max-height:63vh;display:block;font-family:var(--type);text-transform:uppercase}
-.chart .wave{animation:advance 3s ease-in-out infinite alternate}
+.chart .wave{animation:advance 3.4s linear infinite}
 .chart .contacts{animation:acquire .5s ease-out}
-@keyframes advance{to{transform:translateX(22px)}}
+@keyframes advance{
+ 0%{transform:translateX(0);opacity:1}
+ 84%{transform:translateX(22px);opacity:1}
+ 92%{transform:translateX(24px);opacity:0}
+ 93%{transform:translateX(0);opacity:0}
+ 100%{transform:translateX(0);opacity:1}
+}
+/* Restrict the alert pulse to the connected LCARS rails. */
+.alerting :is(header,aside,footer){
+ --peach:#ff765a;--iris:#ff765a;--rose:#ffae69;--orchid:#ffae69;--gold:#ffae69;
+ animation:alertBands 1.5s steps(1,end) var(--phase,0s) infinite
+}
+@keyframes alertBands{
+ 50%{--peach:#cf534a;--iris:#cf534a;--rose:#ff8561;--orchid:#ff8561;--gold:#ff8561}
+}
+@media(prefers-reduced-motion:reduce){.alerting :is(header,aside,footer){animation:none}}
 @keyframes acquire{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.chart *{animation:none!important}}
 @media(max-width:650px){

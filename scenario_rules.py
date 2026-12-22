@@ -77,10 +77,11 @@ def _validate(cfg):
         if 'intro' in m:
             event(m['intro'])
     for k,v in events.items():
-        check(not set(v)-{'display','audio','mute','tone','onComplete'}, f'unknown event field on {k}')
+        check(not set(v)-{'display','audio','mute','tone','onComplete','frameAlert'}, f'unknown event field on {k}')
         check(v.get('display') in (None,'pinned','overlay','audioOnly'), f'invalid display on {k}')
         check(v.get('tone') in (None,'shortDown','longDown','warning','rise'), f'invalid tone on {k}')
         check(type(v.get('mute',False)) is bool, f'invalid mute on {k}')
+        check(type(v.get('frameAlert',False)) is bool, f'invalid frameAlert on {k}')
         actions(v.get('onComplete',[]))
     for clip in [cfg['ambient'], *events, *(v.get('audio',k) for k,v in events.items())]:
         check(re.fullmatch(r'[A-Za-z0-9_-]+',clip), f'invalid clip {clip}')
