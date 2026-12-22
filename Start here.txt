@@ -32,22 +32,23 @@ The transporter works immediately. Listen for the effect. Pass the banana on
 Comms shows received messages on the left and outgoing calls on the right.
 Open the archived distress call. First play includes audio. Select any read
 message for text only. Main command clears the selection on the MacBook.
-Contact specialists plays directions to the FaceTime phone, then disappears.
+After the distress call finishes, Contact specialists appears and plays directions to the FaceTime phone, then disappears.
 Wait for the specialists to prompt the flashing distress response. The new
 outgoing scripts play automatically on selection. No live channel to close.
-Thirty seconds after the broadcast finishes, Kolob calls.
+Five seconds after the broadcast finishes, Kolob calls.
 
 GM WATCH • FIVE ADVANCES
 1  After both delegates arrive, request components. Physical delivery only.
 2  Confirm successful repairs after checking the order. Five seconds after
    the crew finishes hearing that report the proximity alert will sound.
    Sensor sweep triggers the emergency call. Let the crew discuss the choice.
-   Tapping Send message to relay authorizes the plan immediately. Two seconds
+   Tapping Send confirmation to relay authorizes the plan immediately. Two seconds
    after the recording ends, the instructions arrive automatically.
 3  Once the cube is complete, establish the pocket universe.
 4  After the silence, send the unidentified transmission. Prepare the box.
    The stored Kolob pad replaces both coordinate inputs. Select it and energize.
-5  After the reveal and invitation, enable landing. The Enterprise itself lands.
+5  After the reveal and invitation, enable landing. Wait for the computer
+   to finish the armed announcement. Engaging landing locks the crew controls.
 
 RECOVERY
 Pause holds countdowns, new actions and the clock. The current clip can finish. Finish current

@@ -34,6 +34,10 @@ class Mission(unittest.TestCase):
             e = self.send(role='bridge')['event']
             self.assertTrue(e, key)
             self.assertEqual(e['key'], key)
+            if key == 'transport':
+                self.assertEqual(e['tone'], 'rise')
+            if key == 'armed':
+                self.assertEqual(e['body'], 'Landing sequence armed. Awaiting confirmation.')
             self.send('ack', 'bridge', id=e['id'])
         self.assertFalse(self.send(role='bridge')['event'])
 
@@ -50,19 +54,30 @@ class Mission(unittest.TestCase):
             self.assertEqual(self.send('next', 'gm')['n'], n)
             self.drain(cue)
 
+        def buttons():
+            return {b['op']: b for b in self.send()['buttons']}
+
+        self.assertNotIn('specialists', buttons())
+        self.send('specialists')
         self.send('broadcast')
         self.send('relay')
         self.send('land')
         self.send('energize', code='874296')
         self.drain()
         scan(0)
-        play(0, 'archive', 'distress')
+        self.send('play', num=0)
+        intro = self.send(role='bridge')['event']
+        self.assertEqual(intro['key'], 'archive')
+        self.send('ack','bridge',id=intro['id'])
+        self.assertNotIn('specialists', buttons())
+        self.drain('distress')
+        self.assertIn('specialists', buttons())
         play(0)
         self.send('specialists')
         self.drain('specialists')
         self.send('broadcast')
         self.drain('sent')
-        self.now.return_value += 29
+        self.now.return_value += 4
         self.drain()
         self.send('pause','gm')
         self.now.return_value += 60
@@ -89,6 +104,8 @@ class Mission(unittest.TestCase):
         scan(4)
         play(4, 'wave')
         scan(5)
+        self.assertEqual(buttons()['relay']['label'], 'Send confirmation to relay')
+        self.assertNotEqual(buttons()['relay']['style'], 'flash')
         self.send('relay')
         self.drain('relay')
         self.now.return_value += 2
@@ -100,12 +117,20 @@ class Mission(unittest.TestCase):
         advance(4)
         play(6, 'return')
         scan(7)
+        self.assertEqual([m[1] for m in self.send()['mail']],
+                         ['Outpost M','Kolob Prime'] + ['Engineering']*4 + ['Unidentified transmission'])
         self.assertTrue(self.send()['pad'])
         self.send('energize', code='pad')
         self.drain('transport')
         self.assertEqual(self.send('next','gm')['n'],5)
-        self.send('land')
+        self.assertIn('land', buttons())
+        self.drain('armed')
+        self.assertFalse(self.send()['locked'])
+        self.assertTrue(self.send('land')['locked'])
         self.drain('landing')
+        self.assertTrue(self.send()['locked'])
+        self.send('scan')
+        self.drain()
         self.assertTrue(self.send()['ended'])
 
     def test_controls(self):

@@ -61,7 +61,7 @@ def cue(key, title='', finish=False, body=None):
     s['queue'].append(dict(
         id=secrets.token_hex(8), key=audio, title=title,
         finish=key if finish else '', body=cfg['lines'].get(audio,'') if body is None else body,
-        display=event.get('display'), mute=event.get('mute',False), tone=event.get('tone')))
+        display=event.get('display'), mute=event.get('mute',False), tone=event.get('tone', events.get(audio, {}).get('tone'))))
 
 
 def mark(key):
@@ -225,7 +225,10 @@ def state(role, a):
     elif role == 'crew':
         routes = available('routes')
         pad = next((r['label'] for r in routes if r['code']=='pad'), '')
-        out.update(mail=[[i, messages[k]['title'], k not in done] for i,k in enumerate(s['mail'])],
+        # Lock navigation as soon as the closing clip starts, before its acknowledgment.
+        finishing = q and events.get(q[0]['finish'], {}).get('onComplete', [])
+        out.update(locked=s['ended'] or any(a.get('end') for a in finishing),
+                   mail=[[i, messages[k]['title'], k not in done] for i,k in enumerate(s['mail'])],
                    buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')],
                    warning=views['inhibit']['text'] if matches(views['inhibit']['when']) else '',
                    pad=pad, valid=any(r['code']==a.get('code') for r in routes),

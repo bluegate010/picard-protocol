@@ -61,12 +61,18 @@
     {
       "id": "landing",
       "title": "Await landing",
-      "note": "Crew engages landing sequence."
+      "note": "Crew engages landing sequence.",
+      "onEnter": [
+        {
+          "cue": "armed",
+          "title": "Computer"
+        }
+      ]
     }
   ],
   "messages": {
     "distress": {
-      "title": "Outpost M • Urgent",
+      "title": "Outpost M",
       "prefix": "Computer • Received at 0400 hours\n\n",
       "intro": "archive"
     },
@@ -74,16 +80,16 @@
       "title": "Kolob Prime"
     },
     "components": {
-      "title": "Engineering • Components"
+      "title": "Engineering"
     },
     "repair": {
-      "title": "Engineering • Relay status"
+      "title": "Engineering"
     },
     "wave": {
-      "title": "Engineering • Priority one"
+      "title": "Engineering"
     },
     "farewell": {
-      "title": "Engineering • Instructions"
+      "title": "Engineering"
     },
     "return": {
       "title": "Unidentified transmission"
@@ -96,7 +102,8 @@
       "label": "Contact specialists",
       "title": "Contact specialists",
       "when": {
-        "notCompleted": "specialists"
+        "notCompleted": "specialists",
+        "completed": "distress"
       },
       "location": "comms",
       "style": "flash",
@@ -120,15 +127,15 @@
     {
       "op": "relay",
       "event": "relay",
-      "label": "Send message to relay",
-      "title": "Message to relay",
+      "label": "Send confirmation to relay",
+      "title": "Confirmation to relay",
       "when": {
         "stage": "repair",
         "completed": "wave",
         "notCompleted": "relay"
       },
       "location": "comms",
-      "style": "flash",
+      "style": "blue",
       "pin": true,
       "finish": true
     },
@@ -297,7 +304,7 @@
       "display": "pinned",
       "onComplete": [
         {
-          "after": 30,
+          "after": 5,
           "label": "Kolob",
           "actions": [
             {
@@ -382,7 +389,8 @@
     },
     "gift": {
       "audio": "transport"
-    }
+    },
+    "armed": {}
   },
   "lines": {
     "incoming": "Incoming transmission.",
@@ -408,6 +416,7 @@
     "wave": "Bridge, I recognize those readings. That’s a plasma wave. A star in the next system has gone nova. When that wave hits, it’ll wipe out everything in the Kolob system.\n\nI’ve got one idea. We can use the relay to enclose the entire system in a pocket universe. The Enterprise will stay outside the pocket universe. Your shields will protect the ship when the wave hits. Everything inside the pocket will be beyond its reach. As far as I can tell, the separation would be permanent.\n\nOne other thing. The wave’s already interfering with the transporters. We can’t beam organic matter. I’d be staying here. The Station Chief and the Kolobian Envoy would be stranded aboard the Enterprise.\n\nIt’s your call. Send your orders to the relay.",
     "farewell": "Orders received. Go to Engineering. The pocket universe generator is stored there in an isolinear cube. Assemble the cube and the field will form around the system. I’ll keep the relay steady from this end.\n\nIt’s been a pleasure serving with you. La Forge out.",
     "return": "Enterprise? It’s Geordi. Can you hear me?\n\nWe had a little help. Kolob had a deflector. Outpost M had another. Nobody had thought to use the relay as a third. Together we built a trilateral deflector array and reversed the polarity of our quantum states. We’re back in our parent universe. Your universe.\n\nThe transporters still can’t handle organic matter. But I met someone on Kolob who’d like to send you a gift. Sending transporter coordinates now.",
-    "relay": "Enterprise to relay. We authorize the pocket universe. Protect Kolob and Outpost M. Send us your instructions. Enterprise out."
+    "relay": "Enterprise to relay. We authorize the pocket universe. Protect Kolob and Outpost M. Send us your instructions. Enterprise out.",
+    "armed": "Landing sequence armed. Awaiting confirmation."
   }
 }

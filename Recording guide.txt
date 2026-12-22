@@ -21,6 +21,9 @@ alert.mp3
 pocket.mp3
 [Whoosh first] Pocket universe established.
 
+armed.mp3
+Landing sequence armed. Awaiting confirmation.
+
 landing.mp3
 [Include outro music after voice] Landing sequence engaged. U.S.S. Enterprise descending to the surface of Kolob.
 
