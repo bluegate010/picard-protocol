@@ -192,7 +192,27 @@ class Mission(unittest.TestCase):
         self.drain('armed')
         self.assertFalse(self.send()['locked'])
         self.assertTrue(self.send('land')['locked'])
+        landing = self.send(role='bridge')['event']
+        self.assertFalse(self.send(role='gm')['clipPlaying'])
+        self.send(role='bridge',clip=landing['id'])
+        self.assertTrue(self.send(role='gm')['clipPlaying'])
+        self.now.return_value += 6.99
+        self.assertFalse(self.send(role='bridge')['showEnding'])
+        self.now.return_value += 0.01
+        bridge = self.send(role='bridge')
+        self.assertTrue(bridge['showEnding'])
+        self.assertEqual(bridge['event']['id'],landing['id'])
         self.drain('landing')
+        self.assertFalse(self.send(role='gm')['clipPlaying'])
+        self.send('restore','gm',num=4)
+        self.assertFalse(self.send(role='bridge')['showEnding'])
+        self.send('next','gm')
+        self.drain('armed')
+        self.send('land')
+        self.send('skip','gm')
+        self.assertFalse(self.send(role='bridge')['showEnding'])
+        self.now.return_value += 7
+        self.assertTrue(self.send(role='bridge')['showEnding'])
         self.assertTrue(self.send()['locked'])
         self.send('scan')
         self.drain()

@@ -22,12 +22,12 @@ const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCa
 function render(){
  if(role==='bridge')return bridge()
  if(role==='crew'&&s.locked)page='Main'
- let key=[s.rev,page,s.online,s.screen,s.ended].join('|')
+ let key=[s.rev,page,s.online,s.screen,s.ended,s.clipPlaying].join('|')
  if(key===last){update();return}
  last=key
  if(role==='gm'){
  let [name,note,gate]=s.step.map(escapeText)
- v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p><small>CREW / '+escapeText(s.screen)+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(s.total,s.n+1)+'/'+s.total,'next','',!s.ready||s.busy||s.paused)+btn(s.paused?'Resume':'Pause','pause','blue')+(s.busy?btn('Finish current clip','skip','violet'):'')+'<details><summary>Manual controls</summary>'+btn('Force next event','override','red',s.n>=s.total)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
+ v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p><small>CREW / '+escapeText(s.screen)+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(s.total,s.n+1)+'/'+s.total,'next','',!s.ready||s.busy||s.paused)+btn(s.paused?'Resume':'Pause','pause','blue')+btn('Finish current clip','skip','violet',!s.clipPlaying)+'<details><summary>Manual controls</summary>'+(s.busy&&!s.clipPlaying?btn('Clear stalled cue','skip','violet'):'')+btn('Force next event','override','red',s.n>=s.total)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
  }else{
  if(target!==JSON.stringify(s.target)){code='';target=JSON.stringify(s.target);s.valid=false}
  let highlight=s.buttons.some(b=>b.location!=="comms"&&b.style==="flash")
@@ -80,7 +80,7 @@ v.onclick=e=>{
  if(['reset','restore','override'].includes(op)&&!confirm(b.textContent+'?'))return
  pending.push({op,num:Number(b.dataset.num),rev:s.rev,code});sync()
 }
-let playing=''
+let playing='',clip=''
 function frameAlert(on,elapsed=0){
  const frame=document.querySelector('main')
  if(!frame)return
@@ -94,7 +94,7 @@ async function sync(){
  let a=pending.shift()||{},requested=code
  let c=new AbortController(),timeout=setTimeout(()=>c.abort(),3000)
  try{
- let r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen:page,code,playing:role==='bridge'?playing:undefined,...a}),signal:c.signal})
+ let r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen:page,code,clip:role==='bridge'&&ctx?.state==='running'?clip:'',playing:role==='bridge'?playing:undefined,...a}),signal:c.signal})
  s=await r.json()
  if(requested!==code)s.valid=false
  frameAlert(role==='crew'?s.alertElapsed!=null:!!playing,s.alertElapsed)
@@ -215,13 +215,14 @@ function tone(k){
 }
 let painted=''
 function show(d){
- let key=JSON.stringify([d,s.ended,s.lost,s.chart])
+ if(s.showEnding)d=null
+ let key=JSON.stringify([d,s.showEnding,s.lost,s.chart])
  if(key===painted)return
  painted=key
  if(d){
  v.innerHTML='<h2></h2><article></article>';v.firstChild.textContent=d.title;v.lastChild.textContent=d.body
  }else{
- const view=s.ended?s.ending:s.lost&&!s.chart?s.lostView:null
+ const view=s.showEnding?s.ending:s.lost&&!s.chart?s.lostView:null
  v.innerHTML=view?'<h2>'+escapeText(view.title)+'</h2><p>'+escapeText(view.body)+'</p>':chart()
  }
  window.scrollTo(0,0)
@@ -229,7 +230,7 @@ function show(d){
 function bridge(){
  let e=s.event,id=e?.id||''
  let pin=e?.display==='pinned'
- if(!id||pin)show(s.display)
+ if(s.showEnding||!id||pin)show(s.display)
  if(e?.display==='overlay')show(s.display||(e.title?e:null))
  if(!ctx)startAudio()
  if(ctx.state==='suspended'||ctx.state==='interrupted'){
@@ -242,7 +243,7 @@ function bridge(){
  return
  }
  if(playing){playing='';frameAlert(false)}
- active=id;finished='';clearTimeout(timer)
+ clip='';active=id;finished='';clearTimeout(timer)
  if(source){source.onended=null;source.stop();source=null}
  window.speechSynthesis?.cancel()
  if(!id)return
@@ -250,15 +251,18 @@ function bridge(){
  const finish=()=>{
    if(active!==id||finished===id)return
    finished=id
+   clip=''
    if(playing===id){
      playing=''
      frameAlert(false)
-     sync()
    }
+   sync()
  }
  load(e.key).then(buf=>{
  if(active!==id)return
- if(e.frameAlert){playing=id;frameAlert(true);sync()}
+ clip=id
+ if(e.frameAlert){playing=id;frameAlert(true)}
+ sync()
  if(buf){source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);source.onended=finish;source.start();return}
  let delay=e.tone?tone(e.tone):0
  timer=setTimeout(()=>{

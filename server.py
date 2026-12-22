@@ -19,6 +19,7 @@ save = Path('session-v4.json')
 lock = threading.Lock()
 roles = {secrets.token_hex(12): r for r in ('bridge','crew','gm')}
 seen = {}
+playing_id = None
 # Playback is transient. Never resume a flashing frame from a saved checkpoint.
 alert_started = None
 screen = 'Main'
@@ -68,6 +69,8 @@ def sensor_event():
 
 def cue(key, title='', finish=False, body=None):
     event = events[key]
+    if 'endingAfter' in event:
+        s['endingAt'] = time.time() + event['endingAfter']
     audio = event.get('audio', key)
     s['queue'].append(dict(
         id=secrets.token_hex(8), key=audio, title=title, frameAlert=event.get('frameAlert', False),
@@ -219,7 +222,7 @@ def action(role, a):
 
 
 def state(role, a):
-    global screen, alert_started
+    global screen, alert_started, playing_id
     if s['timers'] and not s['paused'] and s['timers'][0]['due'] <= time.time():
         tick()
         s['rev'] = secrets.token_hex(6)
@@ -234,6 +237,10 @@ def state(role, a):
             s['rev'] = secrets.token_hex(6)
             persist()
     n, q, done = s['n'], s['queue'], s['done']
+    if role == 'bridge' and 'clip' in a:
+        playing_id = a['clip']
+    if not q or q[0]['id'] != playing_id:
+        playing_id = None
     if not q or not q[0].get('frameAlert'):
         alert_started = None
     elif role == 'bridge' and 'playing' in a:
@@ -245,6 +252,7 @@ def state(role, a):
     out = dict(rev=s['rev'], paused=bool(s['paused']), busy=bool(q), ended=s['ended'],
                ending=views['ending'])
     if role == 'bridge':
+        out['showEnding'] = time.time() >= s['endingAt'] if 'endingAt' in s else s['ended']
         if 'chart' in views:
             chart = views['chart']
             current = chart_state()
@@ -279,6 +287,7 @@ def state(role, a):
         now = s['paused'] or time.time()
         step = steps[n]
         gate = step.get('requires','')
+        out['clipPlaying'] = bool(playing_id and time.time()-seen.get('bridge',0) < 2)
         out.update(countdowns=[[t['label'],max(0,round(t['due']-now,1))] for t in s['timers']],
                    n=n, total=len(steps)-1, step=[step['title'],step['note'],gate],
                    ready=gate in done, screen=screen, online=[r for r in ['bridge','crew'] if time.time()-seen.get(r,0)<5],

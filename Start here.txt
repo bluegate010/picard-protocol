@@ -48,6 +48,7 @@ GM WATCH • FIVE ADVANCES
    The stored Kolob pad replaces both coordinate inputs. Select it and energize.
 5  After the reveal and invitation, enable landing. Wait for the computer
    to finish the armed announcement. Engaging landing locks the crew controls.
+   Seven seconds later the Bridge welcomes the crew to Kolob. Audio continues.
 
 RECOVERY
 Pause holds countdowns, new actions and the clock. The current clip can finish. Finish current
@@ -57,5 +58,5 @@ Before… restores a checkpoint before that GM cue. It removes later checkpoints
 Check physical props separately. For network loss, reopen the same address.
 For a server restart, pair again and check volume. session-v4.json keeps progress.
 An interrupted clip may restart. If the bridge is down, use the recording guide
-and Finish current clip on GM. If the whole system fails, run the five GM beats aloud.
+and Manual controls > Clear stalled cue on GM. If the whole system fails, run the five GM beats aloud.
 Stop with Control-C in Terminal. Keep session-v4.json private.

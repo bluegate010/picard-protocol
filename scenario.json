@@ -456,6 +456,7 @@
       "tone": "longDown"
     },
     "landing": {
+      "endingAfter": 7,
       "mute": true,
       "onComplete": [
         {
