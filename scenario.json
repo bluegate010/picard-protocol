@@ -41,6 +41,9 @@
       "requires": "pocket",
       "onEnter": [
         {
+          "display": null
+        },
+        {
           "cue": "pocket",
           "title": "SUBSPACE CONTACT LOST",
           "finish": true
@@ -268,6 +271,162 @@
     "ending": {
       "title": "Welcome to Kolob",
       "body": "Landing sequence engaged."
+    },
+    "chart": {
+      "labels": {
+        "system": "Kolob system",
+        "planet": "Kolob Prime",
+        "ship": "USS Enterprise",
+        "outpost": "Outpost M",
+        "relay": "Relay"
+      },
+      "states": [
+        {
+          "when": {
+            "completed": "return"
+          },
+          "mode": "array",
+          "status": "Contact restored",
+          "readings": [
+            [
+              "Relay",
+              "Operational"
+            ],
+            [
+              "System link",
+              "Stable"
+            ],
+            [
+              "Sensor analysis",
+              "Deflector array"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "minStage": "pocket"
+          },
+          "mode": "absent",
+          "status": "Contact lost",
+          "readings": [
+            [
+              "Relay",
+              "No signal"
+            ],
+            [
+              "System link",
+              "Unavailable"
+            ],
+            [
+              "Sensor analysis",
+              "No return"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "completed": "wave"
+          },
+          "mode": "wave",
+          "status": "Wave inbound",
+          "readings": [
+            [
+              "Relay",
+              "Operational"
+            ],
+            [
+              "System link",
+              "Interference"
+            ],
+            [
+              "Sensor analysis",
+              "Plasma wave"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "completed": "scan4"
+          },
+          "mode": "wave",
+          "status": "Wave inbound",
+          "readings": [
+            [
+              "Relay",
+              "Operational"
+            ],
+            [
+              "System link",
+              "Interference"
+            ],
+            [
+              "Sensor analysis",
+              "Unknown"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "completed": "alert"
+          },
+          "mode": "online",
+          "status": "Proximity alert",
+          "readings": [
+            [
+              "Relay",
+              "Operational"
+            ],
+            [
+              "System link",
+              "Restored"
+            ],
+            [
+              "Sensor analysis",
+              "Scan required"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "completed": "repair"
+          },
+          "mode": "online",
+          "status": "Relay online",
+          "readings": [
+            [
+              "Relay",
+              "Operational"
+            ],
+            [
+              "System link",
+              "Restored"
+            ],
+            [
+              "Sensor analysis",
+              "Stable"
+            ]
+          ]
+        },
+        {
+          "when": {},
+          "mode": "offline",
+          "status": "Relay offline",
+          "readings": [
+            [
+              "Relay",
+              "Offline"
+            ],
+            [
+              "System link",
+              "Interrupted"
+            ],
+            [
+              "Sensor analysis",
+              "Tracking"
+            ]
+          ]
+        }
+      ]
     }
   },
   "events": {
@@ -286,7 +445,7 @@
       "tone": "warning"
     },
     "pocket": {
-      "display": "overlay",
+      "display": "pinned",
       "mute": true,
       "tone": "longDown"
     },

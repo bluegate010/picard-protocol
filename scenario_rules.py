@@ -121,3 +121,17 @@ def _validate(cfg):
     text(views['inhibit'],'text')
     for k in ('lost','ending'):
         text(views[k],'title','body')
+
+    if 'chart' in views:
+        chart = views['chart']
+        text(chart['labels'], 'system','planet','ship','outpost','relay')
+        check(chart['states'][-1]['when'] == {}, 'last chart state must be unconditional')
+        for item in chart['states']:
+            condition(item['when'])
+            text(item,'status')
+            check(item['mode'] in ('offline','online','wave','absent','array'), 'unknown chart mode')
+            rows = item['readings']
+            check(isinstance(rows,list) and len(rows)==3, 'chart needs three readings')
+            for row in rows:
+                check(isinstance(row,list) and len(row)==2 and all(isinstance(t,str) for t in row),
+                      'each chart reading needs a label and value')

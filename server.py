@@ -227,6 +227,11 @@ def state(role, a):
     out = dict(rev=s['rev'], paused=bool(s['paused']), busy=bool(q), ended=s['ended'],
                ending=views['ending'])
     if role == 'bridge':
+        if 'chart' in views:
+            chart = views['chart']
+            current = next(item for item in chart['states'] if matches(item['when']))
+            out['chart'] = dict(labels=chart['labels'], mode=current['mode'],
+                                status=current['status'], readings=current['readings'])
         out.update(event=q[0] if q else None, display=s['display'],
                    lost=matches(views['lost']['when']), lostView=views['lost'],
                    ambient=cfg['ambient'], clips=sorted({v.get('audio',k) for k,v in events.items()}))

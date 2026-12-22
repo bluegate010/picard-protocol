@@ -95,7 +95,56 @@ async function sync(){
  }catch(err){statusBar.textContent='Reconnecting…';console.warn(err)}
  finally{busy=false;clearTimeout(timeout);if(pending.length)sync()}
 }
-const idle='<h2>Stellar cartography</h2><svg viewBox="0 0 800 400"><g fill="none" stroke="#827dc0">'+[50,90,130,170,195].map(r=>'<circle cx="300" cy="200" r="'+r+'"/>').join('')+'<path d="M60 200H540M300 0V400" stroke-dasharray="4 6"/><path class="spin" stroke="#ffb765" stroke-width="3" d="M300 200h190"/></g><circle cx="300" cy="200" r="22" fill="#ffb765"/><circle cx="190" cy="131" r="11" fill="#9fcfff"/><circle cx="450" cy="280" r="6" fill="#dbadff"/><g fill="#abcaff" font-size="17"><text x="95" y="112">KOLOB</text><text x="465" y="285">OUTPOST M</text></g>'+Array.from({length:15},(_,i)=>'<rect x="610" y="'+(25+i*24)+'" width="'+(50+(i*73)%120)+'" height="12" rx="6" fill="'+['#efab7b','#ac9ae2','#87baff'][i%3]+'"/>').join('')+'</svg>'
+// One schematic projection. Only the current state is sent to the bridge.
+function chart(){
+ const data=s.chart
+ if(!data)return ''
+ const {mode,labels}=data
+ const lost=mode==='absent',warning=mode==='wave',linked=mode==='array'
+ const color=lost||warning?'#f88':mode==='offline'?'#f96':'#fc6'
+ const text=(x,y,label,size=24,fill='#fc6')=>
+   '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'">'+escapeText(label)+'</text>'
+ const orbits=[90,165,238,316].map(r=>'<ellipse cx="363" cy="234" rx="'+r+'" ry="'+r*.49+'"/>').join('')
+ const marks=Array.from({length:60},(_,i)=>'<path transform="rotate('+i*6+' 363 234)" d="M363 34v'+(i%5?4:10)+'"/>').join('')
+ const links=linked?'M218 165L474 112L569 301Z':'M218 165L474 112L569 301'
+ const rows=data.readings.map(([label,value],i)=>{
+   const y=172+i*103
+   return text(780,y,label,20,'#c9c')+text(780,y+34,value,30,lost?'#99c':'#fd8')+
+     '<path d="M780 '+(y+49)+'h265" stroke="#554665" stroke-width="2"/>'
+ }).join('')
+ return '<h2>Stellar cartography</h2>'+ `
+ <svg class="chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 470" role="img" aria-label="${escapeText(data.status).replaceAll('"','&quot;')}">
+ <g fill="none" stroke="#514768" stroke-width="1.6">
+   <path d="M30 234H704M363 25V437" stroke-dasharray="3 7"/>
+   <g transform="rotate(-12 363 234)">${orbits}</g>
+   <g transform="translate(363 234) rotate(-12) scale(1.74 .89) translate(-363 -234)">${marks}</g>
+ </g>
+ ${lost?'':`
+ <g class="contacts">
+   <path d="${links}" fill="none" stroke="${color}" stroke-width="${linked?4:2}" stroke-dasharray="${linked?'none':'7 6'}"/>
+   <circle cx="363" cy="234" r="25" fill="#fc6"/>
+   <circle cx="363" cy="234" r="31" fill="none" stroke="#f96" stroke-width="2"/>
+   <circle cx="218" cy="165" r="21" fill="#99c"/>
+   <path d="M211 145a21 21 0 0 1 0 40Q232 165 211 145" fill="#c9f"/>
+   <g stroke="#c9c" stroke-width="2" fill="none">
+     <path d="M200 148L145 93H45M474 93L511 56H650M583 316L620 353H711"/>
+     <path d="M474 99l13 13-13 13-13-13Z" fill="${color}"/>
+     <circle cx="569" cy="301" r="14"/><path d="M546 301h46M569 278v46"/>
+   </g>
+   ${text(45,84,labels.planet,26,'#c9f')}${text(520,48,labels.relay,25,color)}${text(620,380,labels.outpost,24,'#c9c')}
+   ${warning?'<path class="wave" d="M25 130Q125 230 42 358M44 130Q144 230 61 358M63 130Q163 230 80 358" stroke="#f88" stroke-width="4" fill="none"/>':''}
+ </g>`}
+ <path fill="#fd8" d="M171 323l33-13-14 32-4-17Z"/>
+ <path d="M177 337L128 389H40" fill="none" stroke="#fc6" stroke-width="2"/>
+ ${text(40,417,labels.ship)}
+ <path d="M737 22V443" stroke="#99c" stroke-width="9"/>
+ <path d="M737 22V117" stroke="${color}" stroke-width="9"/>
+ <path d="M737 117v6" stroke="black" stroke-width="9"/>
+ ${text(780,53,labels.system,24,'#c9c')}
+ ${text(780,97,data.status,35,color)}
+ ${rows}
+ </svg>`
+}
 const url=k=>location.pathname+'/audio/'+k+'.mp3'
 let buffers={},loading={}
 async function load(k){
@@ -121,7 +170,7 @@ function ambientLevel(){
  return s.lost||s.ended||s.event?.mute?0:s.event?.id?0.025:.12
 }
 function enable(){
- ctx=new AudioContext();ctx.resume();enabled=true;v.innerHTML=idle
+ ctx=new AudioContext();ctx.resume();enabled=true;bridge()
  load(s.ambient).then(x=>{
    bed=ctx.createBufferSource()
    bed.buffer=x||engineHum()
@@ -148,14 +197,14 @@ function tone(k){
 }
 let painted=''
 function show(d){
- let key=JSON.stringify([d,s.ended,s.lost])
+ let key=JSON.stringify([d,s.ended,s.lost,s.chart])
  if(key===painted)return
  painted=key
  if(d){
  v.innerHTML='<h2></h2><article></article>';v.firstChild.textContent=d.title;v.lastChild.textContent=d.body
  }else{
- const view=s.ended?s.ending:s.lost?s.lostView:null
- v.innerHTML=view?'<h2>'+escapeText(view.title)+'</h2><p>'+escapeText(view.body)+'</p>':idle
+ const view=s.ended?s.ending:s.lost&&!s.chart?s.lostView:null
+ v.innerHTML=view?'<h2>'+escapeText(view.title)+'</h2><p>'+escapeText(view.body)+'</p>':chart()
  }
  window.scrollTo(0,0)
 }

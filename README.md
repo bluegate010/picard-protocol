@@ -60,3 +60,15 @@ Run `python3 -m unittest discover -s tests -v` for the Christmas rehearsal.
 For a different mission, update its expected sequence in tests/test_mission.py.
 The server validates references on startup. Validation cannot prove every
 branch is reachable. Rehearse with the Mac, iPad, and GM phone before live use.
+
+## Bridge cartography
+
+The map uses the first matching rule in views.chart.states. Keep the last rule
+unconditional. Each state has three pairs of labels and values. The five
+drawing modes are offline, online, wave, absent, and array. Labels and mission
+conditions live in scenario.json. Only the current chart goes to the bridge.
+
+A selected transcript stays visible until the crew returns to Main command.
+The pocket transition clears any open transcript so the loss of contact is
+visible even if the crew stays in Communications. The final array appears on
+the map after the return recording finishes and the transcript is closed.

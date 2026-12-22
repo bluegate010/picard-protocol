@@ -57,6 +57,11 @@ class Mission(unittest.TestCase):
             self.assertEqual(self.send('next', 'gm')['n'], n)
             self.drain(cue)
 
+        def chart():
+            return self.send(role='bridge')['chart']
+
+        self.assertEqual(chart()['mode'], 'offline')
+
         def buttons():
             return {b['op']: b for b in self.send()['buttons']}
 
@@ -114,12 +119,15 @@ class Mission(unittest.TestCase):
         play(2, 'components')
         advance(2)
         play(3, 'repair')
+        self.assertEqual(chart()['mode'], 'online')
         scan(3)
         self.now.return_value += 5
         self.drain('alert')
+        self.assertEqual(chart()['status'], 'Proximity alert')
         self.assertTrue(self.send()['sweep'])
         self.assertFalse(self.send('scan')['sweep'])
         self.drain('scan4')
+        self.assertEqual(chart()['readings'][-1][1], 'Unknown')
         self.now.return_value += 0.75
         self.drain()
         self.assertEqual(len(self.send()['mail']), 4)
@@ -128,6 +136,7 @@ class Mission(unittest.TestCase):
         self.assertFalse(self.send()['sweep'])
         scan(4)
         play(4, 'wave')
+        self.assertEqual(chart()['readings'][-1][1], 'Plasma wave')
         scan(5)
         self.assertEqual(buttons()['relay']['label'], 'Send confirmation to relay')
         self.assertNotEqual(buttons()['relay']['style'], 'flash')
@@ -138,9 +147,16 @@ class Mission(unittest.TestCase):
         play(5, 'farewell')
         advance(3, 'pocket')
         self.assertTrue(self.send(role='bridge')['lost'])
+        self.assertEqual(chart()['mode'],'absent')
+        self.assertIsNone(self.send(role='bridge')['display'])
         scan(6)
         advance(4)
-        play(6, 'return')
+        self.send('play', num=6)
+        self.assertEqual(chart()['mode'], 'absent')
+        self.drain('return')
+        self.assertEqual(chart()['mode'], 'array')
+        self.send('leave')
+        self.assertIsNone(self.send(role='bridge')['display'])
         scan(7)
         self.assertEqual([m[1][7:] for m in self.send()['mail']],
                          ['Outpost M','Kolob Prime'] + ['Relay']*4 + ['[Unidentified]'])
@@ -158,6 +174,10 @@ class Mission(unittest.TestCase):
         self.send('scan')
         self.drain()
         self.assertTrue(self.send()['ended'])
+        self.send('restore','gm',num=2)
+        self.assertEqual(chart()['mode'],'wave')
+        self.send('reset','gm')
+        self.assertEqual(chart()['mode'],'offline')
 
     def test_controls(self):
         self.assertEqual(self.send('next','gm')['n'],0)
