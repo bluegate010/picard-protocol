@@ -1,6 +1,6 @@
-THE PICARD PROTOCOL   /   3.1   •   PRIVATE REHEARSAL BUILD
+THE PICARD PROTOCOL   /   4.0   •   REHEARSAL BUILD
 
-Keep this folder and the GM phone out of player view. Leave 2.2 intact as backup.
+Keep this folder and the GM phone out of player view. Leave 3.1 intact as backup.
 Use one Mac running Python 3.10+ and a trusted shared Wi-Fi network. No pip install.
 Keep all devices awake and the bridge tab visible. Use a separate phone for FaceTime.
 
@@ -49,7 +49,7 @@ clip skips one item and applies its consequences. Forced advance bypasses the
 current prerequisite. Use it only after reading any missed dialogue aloud.
 Before… restores a checkpoint before that GM cue. It removes later checkpoints.
 Check physical props separately. For network loss, reopen the same address.
-For a server restart, pair again and enable sound. session.json keeps progress.
+For a server restart, pair again and enable sound. session-v4.json keeps progress.
 An interrupted clip may restart. If the bridge is down, use the recording guide
 and Finish current clip on GM. If the whole system fails, run the five GM beats aloud.
-Stop with Control-C in Terminal. Keep session.json private.
+Stop with Control-C in Terminal. Keep session-v4.json private.

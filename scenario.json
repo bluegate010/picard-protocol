@@ -1,34 +1,389 @@
 {
-  "messages": [
-    [
-      "Outpost M • Urgent",
-      "distress"
-    ],
-    [
-      "Kolob Prime",
-      "kolob"
-    ],
-    [
-      "Engineering • Components",
-      "components"
-    ],
-    [
-      "Engineering • Relay status",
-      "repair"
-    ],
-    [
-      "Engineering • Priority one",
-      "wave"
-    ],
-    [
-      "Engineering • Instructions",
-      "farewell"
-    ],
-    [
-      "Unidentified transmission",
-      "return"
-    ]
+  "name": "Christmas Protocol",
+  "initialMail": [
+    "distress"
   ],
+  "notification": "incoming",
+  "ambient": "bridge",
+  "stages": [
+    {
+      "id": "arrival",
+      "title": "Request components",
+      "note": "Both delegates should be aboard.",
+      "requires": "delegates"
+    },
+    {
+      "id": "components",
+      "title": "Confirm repair",
+      "note": "Verify physical delivery in order.",
+      "requires": "components",
+      "onEnter": [
+        {
+          "deliver": "components"
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "Establish pocket universe",
+      "note": "Verify the cube is assembled.",
+      "requires": "farewell",
+      "onEnter": [
+        {
+          "deliver": "repair"
+        }
+      ]
+    },
+    {
+      "id": "pocket",
+      "title": "Receive unidentified signal",
+      "note": "Allow silence. Prepare the gift.",
+      "requires": "pocket",
+      "onEnter": [
+        {
+          "cue": "pocket",
+          "title": "SUBSPACE CONTACT LOST",
+          "finish": true
+        }
+      ]
+    },
+    {
+      "id": "gift",
+      "title": "Enable landing",
+      "note": "Wait for flute reveal and invitation.",
+      "requires": "gift",
+      "onEnter": [
+        {
+          "deliver": "return"
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Await landing",
+      "note": "Crew engages landing sequence."
+    }
+  ],
+  "messages": {
+    "distress": {
+      "title": "Outpost M • Urgent",
+      "prefix": "Computer • Received at 0400 hours\n\n",
+      "intro": "archive"
+    },
+    "kolob": {
+      "title": "Kolob Prime"
+    },
+    "components": {
+      "title": "Engineering • Components"
+    },
+    "repair": {
+      "title": "Engineering • Relay status"
+    },
+    "wave": {
+      "title": "Engineering • Priority one"
+    },
+    "farewell": {
+      "title": "Engineering • Instructions"
+    },
+    "return": {
+      "title": "Unidentified transmission"
+    }
+  },
+  "buttons": [
+    {
+      "op": "specialists",
+      "event": "specialists",
+      "label": "Contact specialists",
+      "title": "Contact specialists",
+      "when": {
+        "notCompleted": "specialists"
+      },
+      "location": "comms",
+      "style": "flash",
+      "pin": true,
+      "finish": true
+    },
+    {
+      "op": "broadcast",
+      "event": "sent",
+      "label": "Send system-wide distress call response",
+      "title": "System-wide distress call response",
+      "when": {
+        "completed": "specialists",
+        "notCompleted": "sent"
+      },
+      "location": "comms",
+      "style": "flash",
+      "pin": true,
+      "finish": true
+    },
+    {
+      "op": "relay",
+      "event": "relay",
+      "label": "Send message to relay",
+      "title": "Message to relay",
+      "when": {
+        "stage": "repair",
+        "completed": "wave",
+        "notCompleted": "relay"
+      },
+      "location": "comms",
+      "style": "flash",
+      "pin": true,
+      "finish": true
+    },
+    {
+      "op": "phaser",
+      "event": "phaser",
+      "label": "Fire phasers",
+      "title": "",
+      "when": {},
+      "location": "main",
+      "style": "red",
+      "pin": false,
+      "finish": false
+    },
+    {
+      "op": "land",
+      "event": "landing",
+      "label": "Engage landing sequence",
+      "title": "Landing sequence",
+      "when": {
+        "stage": "landing"
+      },
+      "location": "footer",
+      "style": "flash",
+      "pin": false,
+      "finish": true
+    }
+  ],
+  "sensors": {
+    "label": "Sensor sweep",
+    "flashWhen": {
+      "completed": "alert",
+      "notCompleted": "scan4"
+    },
+    "rules": [
+      {
+        "when": {
+          "completed": "return"
+        },
+        "event": "scan7"
+      },
+      {
+        "when": {
+          "minStage": "pocket"
+        },
+        "event": "scan6"
+      },
+      {
+        "when": {
+          "completed": "wave"
+        },
+        "event": "scan5"
+      },
+      {
+        "when": {
+          "completed": "alert"
+        },
+        "event": "scan4"
+      },
+      {
+        "when": {
+          "completed": "repair"
+        },
+        "event": "scan3"
+      },
+      {
+        "when": {
+          "completed": "delegates"
+        },
+        "event": "scan2"
+      },
+      {
+        "when": {
+          "completed": "kolob"
+        },
+        "event": "scan1"
+      },
+      {
+        "when": {},
+        "event": "scan0"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "code": "742961",
+      "event": "banana",
+      "when": {
+        "stage": "arrival",
+        "notCompleted": [
+          "banana",
+          "delegates"
+        ]
+      }
+    },
+    {
+      "code": "874296",
+      "event": "delegates",
+      "when": {
+        "stage": "arrival",
+        "completed": "banana",
+        "notCompleted": "delegates"
+      }
+    },
+    {
+      "code": "pad",
+      "label": "Kolob transporter pad",
+      "event": "gift",
+      "when": {
+        "completed": "return",
+        "notCompleted": "gift"
+      }
+    }
+  ],
+  "views": {
+    "inhibit": {
+      "when": {
+        "completed": "wave"
+      },
+      "text": "Biological pattern transport inhibited"
+    },
+    "lost": {
+      "when": {
+        "minStage": "pocket",
+        "notCompleted": "return"
+      },
+      "title": "Subspace contact lost",
+      "body": "Kolob system • Signal return — none"
+    },
+    "ending": {
+      "title": "Welcome to Kolob",
+      "body": "Landing sequence engaged."
+    }
+  },
+  "events": {
+    "incoming": {
+      "display": "overlay"
+    },
+    "archive": {
+      "display": "pinned"
+    },
+    "specialists": {
+      "display": "pinned"
+    },
+    "banana": {
+      "tone": "rise"
+    },
+    "alert": {
+      "display": "overlay",
+      "tone": "warning"
+    },
+    "pocket": {
+      "display": "overlay",
+      "mute": true,
+      "tone": "longDown"
+    },
+    "landing": {
+      "mute": true,
+      "onComplete": [
+        {
+          "end": true
+        }
+      ]
+    },
+    "sent": {
+      "display": "pinned",
+      "onComplete": [
+        {
+          "after": 30,
+          "label": "Kolob",
+          "actions": [
+            {
+              "deliver": "kolob"
+            }
+          ]
+        }
+      ]
+    },
+    "scan0": {},
+    "scan1": {},
+    "scan2": {},
+    "scan3": {},
+    "scan4": {
+      "onComplete": [
+        {
+          "deliver": "wave"
+        }
+      ]
+    },
+    "scan5": {},
+    "scan6": {},
+    "scan7": {},
+    "distress": {
+      "display": "pinned"
+    },
+    "kolob": {
+      "display": "pinned"
+    },
+    "components": {
+      "display": "pinned"
+    },
+    "repair": {
+      "display": "pinned",
+      "onComplete": [
+        {
+          "after": 5,
+          "label": "Alert",
+          "actions": [
+            {
+              "mark": "alert"
+            },
+            {
+              "cue": "alert",
+              "title": "PROXIMITY ALERT"
+            }
+          ]
+        }
+      ]
+    },
+    "wave": {
+      "display": "pinned"
+    },
+    "farewell": {
+      "display": "pinned"
+    },
+    "return": {
+      "display": "pinned"
+    },
+    "relay": {
+      "display": "pinned",
+      "onComplete": [
+        {
+          "after": 2,
+          "label": "Instructions",
+          "actions": [
+            {
+              "deliver": "farewell"
+            }
+          ]
+        }
+      ]
+    },
+    "phaser": {
+      "tone": "shortDown"
+    },
+    "transport": {
+      "tone": "rise"
+    },
+    "delegates": {
+      "audio": "transport"
+    },
+    "gift": {
+      "audio": "transport"
+    }
+  },
   "lines": {
     "incoming": "Incoming transmission.",
     "archive": "Transmission received at 0400 hours.",
@@ -54,41 +409,5 @@
     "farewell": "Orders received. Go to Engineering. The pocket universe generator is stored there in an isolinear cube. Assemble the cube and the field will form around the system. I’ll keep the relay steady from this end.\n\nIt’s been a pleasure serving with you. La Forge out.",
     "return": "Enterprise? It’s Geordi. Can you hear me?\n\nWe had a little help. Kolob had a deflector. Outpost M had another. Nobody had thought to use the relay as a third. Together we built a trilateral deflector array and reversed the polarity of our quantum states. We’re back in our parent universe. Your universe.\n\nThe transporters still can’t handle organic matter. But I met someone on Kolob who’d like to send you a gift. Sending transporter coordinates now.",
     "relay": "Enterprise to relay. We authorize the pocket universe. Protect Kolob and Outpost M. Send us your instructions. Enterprise out."
-  },
-  "coordinates": [
-    "742961",
-    "874296"
-  ],
-  "steps": [
-    [
-      "Request components",
-      "Both delegates should be aboard.",
-      "delegates"
-    ],
-    [
-      "Confirm repair",
-      "Verify physical delivery in order.",
-      "components"
-    ],
-    [
-      "Establish pocket universe",
-      "Verify the cube is assembled.",
-      "farewell"
-    ],
-    [
-      "Receive unidentified signal",
-      "Allow silence. Prepare the gift.",
-      "pocket"
-    ],
-    [
-      "Enable landing",
-      "Wait for flute reveal and invitation.",
-      "gift"
-    ]
-  ],
-  "delays": {
-    "sent": 30,
-    "repair": 5,
-    "relay": 2
   }
 }

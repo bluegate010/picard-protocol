@@ -11,31 +11,32 @@ button,input,select{font:inherit;border:0;border-radius:40px;padding:15px 22px;b
 <script>
 const role='__ROLE__',v=document.querySelector('#view'),statusBar=document.querySelector('#link')
 let s={},page='Main',code='',last='',busy=false,pending=[],target,enabled=false,active='',finished='',ctx,source,bed,timer
-const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCase()+'" data-op="'+op+'" data-num="'+num+'" class="'+style+'" '+(off?'disabled':'')+'>'+label+'</button>'
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const controls=location=>s.buttons.filter(b=>b.location===location).map(b=>btn(b.label,b.op,b.style)).join('')
+const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCase()+'" data-op="'+op+'" data-num="'+num+'" class="'+style+'" '+(off?'disabled':'')+'>'+escapeText(label)+'</button>'
 function render(){
  if(role==='bridge')return bridge()
  let key=[s.rev,page,s.online,s.screen,s.ended].join('|')
  if(key===last){update();return}
  last=key
  if(role==='gm'){
- let [name,note,gate]=s.step
- v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p><small>CREW / '+s.screen+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(5,s.n+1)+'/5','next','',!s.ready||s.busy||s.paused)+btn(s.paused?'Resume':'Pause','pause','blue')+(s.busy?btn('Finish current clip','skip','violet'):'')+'<details><summary>Manual controls</summary>'+btn('Force next event','override','red',s.n>=5)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
+ let [name,note,gate]=s.step.map(escapeText)
+ v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p><small>CREW / '+escapeText(s.screen)+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(s.total,s.n+1)+'/'+s.total,'next','',!s.ready||s.busy||s.paused)+btn(s.paused?'Resume':'Pause','pause','blue')+(s.busy?btn('Finish current clip','skip','violet'):'')+'<details><summary>Manual controls</summary>'+btn('Force next event','override','red',s.n>=s.total)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
  }else{
- if(target!==s.target){code='';target=s.target;s.valid=false}
- let flash=s.sweep||s.land||s.mail.some(m=>m[2])
- let html=page==='Main'?'':btn('‹ Main command','home',flash&&page!=='Comms'||s.sweep||s.land?'flash':'violet')
- if(page==='Main')html+='<h2>Command systems</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn('Sensor sweep','scan',s.sweep?'flash':'violet')+btn('Transporter control',s.aligned?'transport':'offline',s.aligned?'':'dim')+btn('Fire phasers','phaser','red')+'</div>'+(s.land?btn('Engage landing sequence','land','flash'):'')
+ if(target!==JSON.stringify(s.target)){code='';target=JSON.stringify(s.target);s.valid=false}
+ let highlight=s.buttons.some(b=>b.location!=="comms"&&b.style==="flash")
+ let flash=s.sweep||highlight||s.mail.some(m=>m[2])
+ let html=page==='Main'?'':btn('‹ Main command','home',flash&&page!=='Comms'||s.sweep||highlight?'flash':'violet')
+ if(page==='Main')html+='<h2>Command systems</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transporter control','transport')+controls('main')+'</div>'+controls('footer')
  if(page==='Comms'){
  let inbox=s.mail.slice().reverse().map(([i,t,u])=>btn((u?'● ':'')+t,'play',u?'flash':'blue',false,i)).join('')
- let out=(s.specialists?btn('Contact specialists','specialists','flash'):'')+
- (s.broadcast?btn('Send system-wide distress call response','broadcast','flash'):'')+
- (s.relay?btn('Send message to relay','relay','flash'):'')
+ let out=controls('comms')
  html+='<div class="grid panes"><div><small>INCOMING TRANSMISSIONS</small>'+inbox+'</div><div><small>OUTGOING</small>'+(out||'<small>No open channels</small>')+'</div></div>'
  }
  if(page==='Transporter'){
- html+='<h2>Transporter</h2>'+(s.organic?'<p>Biological pattern transport inhibited</p>':'')+(s.pad?'':'<div class="grid">'+[0,1].map(i=>'<input aria-label="Coordinate '+(i+1)+'" inputmode="numeric" maxlength="3" placeholder="000" value="'+(code==='pad'?'':code.slice(i*3,i*3+3))+'">').join('')+'</div>')+(s.pad?btn((code==='pad'?'✓ ':'')+'Kolob transporter pad','pad','blue'):'')+btn('Energize','energize','',true)
+ html+='<h2>Transporter</h2>'+(s.warning?'<p>'+escapeText(s.warning)+'</p>':'')+(s.pad?'':'<div class="grid">'+[0,1].map(i=>'<input aria-label="Coordinate '+(i+1)+'" inputmode="numeric" maxlength="3" placeholder="000" value="'+(code==='pad'?'':code.slice(i*3,i*3+3))+'">').join('')+'</div>')+(s.pad?btn((code==='pad'?'✓ ':'')+s.pad,'pad','blue'):'')+btn('Energize','energize','',true)
  }
- v.innerHTML=s.ended?'<h2>Landing sequence engaged</h2>Welcome to Kolob.':html
+ v.innerHTML=s.ended?'<h2>'+escapeText(s.ending.body)+'</h2>'+escapeText(s.ending.title):html
  }
  update()
 }
@@ -43,7 +44,7 @@ function update(){
  let b=v.querySelector('[data-op=energize]')
  if(b)b.disabled=!s.valid||s.busy||s.paused
  let due=document.querySelector('#due')
- if(due)due.textContent=s.countdown?' • '+({sent:'Kolob',repair:'Alert',relay:'Instructions'}[s.countdown[0]])+' in '+s.countdown[1]+'s':''
+ if(due)due.textContent=s.countdowns.map(([label,sec])=>' • '+label+' in '+sec+'s').join('')
  let t=document.querySelector('#time')
  if(t)t.textContent=Math.floor(s.elapsed/60)+':'+String(s.elapsed%60).padStart(2,'0')
 }
@@ -91,16 +92,16 @@ async function load(k){
 }
 function enable(){
  ctx=new AudioContext();ctx.resume();enabled=true;v.innerHTML=idle
- load('bridge').then(x=>{if(x){bed=ctx.createBufferSource();bed.buffer=x;bed.loop=true;let g=ctx.createGain();g.gain.value=.12;bed.connect(g).connect(ctx.destination);bed.start();bed.volume=g.gain}})
- for(let k of 'incoming archive specialists banana alert pocket landing sent relay distress kolob components repair wave farewell return transport phaser scan0 scan1 scan2 scan3 scan4 scan5 scan6 scan7'.split(' '))load(k)
+ load(s.ambient).then(x=>{if(x){bed=ctx.createBufferSource();bed.buffer=x;bed.loop=true;let g=ctx.createGain();g.gain.value=.12;bed.connect(g).connect(ctx.destination);bed.start();bed.volume=g.gain}})
+ for(let k of s.clips)load(k)
 }
 function tone(k){
- let dur=k==='phaser'?.65:2.6
+ let dur=k==='shortDown'?.65:2.6
  for(let i=0;i<4;i++){
  let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.06
- o.type=k==='alert'?'triangle':'sine'
- o.frequency.value=(k==='phaser'?1550:k==='alert'?450:260)+i*36
- o.frequency.exponentialRampToValueAtTime((['phaser','pocket'].includes(k)?80:1050)+i*55,t+dur)
+ o.type=k==='warning'?'triangle':'sine'
+ o.frequency.value=(k==='shortDown'?1550:k==='warning'?450:260)+i*36
+ o.frequency.exponentialRampToValueAtTime((['shortDown','longDown'].includes(k)?80:1050)+i*55,t+dur)
  g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+dur)
  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur)
  }
@@ -113,16 +114,19 @@ function show(d){
  painted=key
  if(d){
  v.innerHTML='<h2></h2><article></article>';v.firstChild.textContent=d.title;v.lastChild.textContent=d.body
- }else v.innerHTML=s.ended?'<h2>Welcome to Kolob</h2>Landing sequence engaged.':s.lost?'<h2>Subspace contact lost</h2><p>Kolob system • Signal return — none</p>':idle
+ }else{
+ const view=s.ended?s.ending:s.lost?s.lostView:null
+ v.innerHTML=view?'<h2>'+escapeText(view.title)+'</h2><p>'+escapeText(view.body)+'</p>':idle
+ }
  window.scrollTo(0,0)
 }
 function bridge(){
  if(!enabled){if(!v.querySelector('button'))v.innerHTML=btn('Enable sound • Open bridge','enable');return}
  let e=s.event,id=e?.id||''
- let pin=e&&['archive','distress','kolob','components','repair','wave','farewell','return','specialists','sent','relay'].includes(e.key)
+ let pin=e?.display==='pinned'
  if(!id||pin)show(s.display)
- if(e&&['incoming','alert','pocket'].includes(e.key))show(s.display|| (e.title?e:null))
- if(bed)bed.volume.value=s.lost||s.ended||e?.key==='landing'||e?.key==='pocket'?0:e? 0.025:.12
+ if(e?.display==='overlay')show(s.display||(e.title?e:null))
+ if(bed)bed.volume.value=s.lost||s.ended||e?.mute?0:e?0.025:.12
  if(id===active){
  if(id&&finished===id&&!s.paused)pending.push({op:'ack',id})
  return
@@ -131,12 +135,12 @@ function bridge(){
  if(source){source.onended=null;source.stop();source=null}
  window.speechSynthesis?.cancel()
  if(!id)return
- if(!pin&&!['incoming','alert','pocket'].includes(e.key))show(e.title?e:null)
+ if(!pin&&e.display!=='overlay')show(e.title?e:null)
  const finish=()=>{if(active===id)finished=id}
  load(e.key).then(buf=>{
  if(active!==id)return
  if(buf){source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);source.onended=finish;source.start();return}
- let delay=['phaser','transport','banana','alert','pocket'].includes(e.key)?tone(e.key):0
+ let delay=e.tone?tone(e.tone):0
  timer=setTimeout(()=>{
  if(active!==id)return
  if(!e.body){finish();return}

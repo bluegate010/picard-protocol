@@ -1,4 +1,4 @@
-PROTOCOL 3.1  /  PRIVATE RECORDING SCRIPT
+PROTOCOL 4.0  /  PRIVATE RECORDING SCRIPT
 
 Place lowercase MP3s in audio. Replace sent.mp3 and wave.mp3 and add relay.mp3.
 The specialist prompt is also shown as text. No separate closing cue.

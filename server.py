@@ -1,166 +1,247 @@
+"""Three-device mission host. Story decisions live in scenario.json."""
+import hashlib
 import json, time, socket, secrets, threading, webbrowser, os, subprocess
+from copy import deepcopy
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import qrcode
+from scenario_rules import validate
 
 os.chdir(Path(__file__).resolve().parent)
-cfg=json.loads(Path('scenario.json').read_text())
-steps=cfg['steps']
-messages=cfg['messages']
-lines=cfg['lines']
-save=Path('session.json')
-lock=threading.Lock()
-roles={secrets.token_hex(12):r for r in ('bridge','crew','gm')}
-seen={}
-screen='Main'
+cfg = json.loads(Path('scenario.json').read_text(encoding='utf8'))
+validate(cfg)
+scenario_id = hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()
+steps = cfg['stages']
+indices = {step['id']: i for i, step in enumerate(steps)}
+messages = cfg['messages']
+events = cfg['events']
+save = Path('session-v4.json')
+lock = threading.Lock()
+roles = {secrets.token_hex(12): r for r in ('bridge','crew','gm')}
+seen = {}
+screen = 'Main'
+
+
 def fresh():
-    return dict(n=0,display=None,due=None,done=[],mail=[0],queue=[],rev=0,start=time.time(),paused=False)
-s=json.loads(save.read_text()) if save.exists() else fresh()
-history=s.pop('history',{})
+    return dict(scenario=scenario_id, n=0, display=None, timers=[], done=[], mail=list(cfg['initialMail']),
+                queue=[], rev=0, start=time.time(), paused=False, ended=False)
+
+
+s = fresh()
+history = {}
+
+
 def persist():
-    tmp=save.with_suffix('.tmp')
-    tmp.write_text(json.dumps(dict(s,history=history)))
+    tmp = save.with_suffix('.tmp')
+    tmp.write_text(json.dumps(dict(s, history=history)))
     tmp.replace(save)
-def cue(key,title='',finish='',body=None):
-    s['queue'].append(dict(id=secrets.token_hex(8),key=key,title=title,finish=finish,
-                           body=lines.get(key,'') if body is None else body))
-def deliver(i):
-    if i not in s['mail']:
-        cue('incoming')
-        s['mail'].append(i)
-def mark(k):
-    if not k or k in s['done']:return
-    s['done'].append(k)
-    if k=='scan4':deliver(4)
-    if k in cfg['delays']:
-        s['due']=[k,time.time()+cfg['delays'][k]]
+
+
+def matches(rule):
+    for test, value in rule.items():
+        if test == 'stage' and s['n'] != indices[value]:
+            return False
+        if test == 'minStage' and s['n'] < indices[value]:
+            return False
+        keys = value if isinstance(value, list) else [value]
+        if test == 'completed' and not all(k in s['done'] for k in keys):
+            return False
+        if test == 'notCompleted' and any(k in s['done'] for k in keys):
+            return False
+    return True
+
+
+def available(section):
+    return [item for item in cfg[section] if matches(item['when'])]
+
+
+def cue(key, title='', finish=False, body=None):
+    event = events[key]
+    audio = event.get('audio', key)
+    s['queue'].append(dict(
+        id=secrets.token_hex(8), key=audio, title=title,
+        finish=key if finish else '', body=cfg['lines'].get(audio,'') if body is None else body,
+        display=event.get('display'), mute=event.get('mute',False), tone=event.get('tone')))
+
+
+def mark(key):
+    if key and key not in s['done']:
+        s['done'].append(key)
+        run(events[key].get('onComplete', []))
+
+
+def run(actions):
+    for action in actions:
+        if 'deliver' in action:
+            key = action['deliver']
+            if key not in s['mail']:
+                cue(cfg['notification'])
+                s['mail'].append(key)
+        elif 'cue' in action:
+            cue(action['cue'], action.get('title',''), action.get('finish',False))
+        elif 'mark' in action:
+            mark(action['mark'])
+        elif 'display' in action:
+            s['display'] = action['display']
+        elif 'after' in action:
+            deadline = (s['paused'] or time.time()) + action['after']
+            s['timers'].append(dict(due=deadline, label=action['label'], actions=action['actions']))
+            s['timers'].sort(key=lambda timer: timer['due'])
+        elif 'end' in action:
+            s['ended'] = True
+
+
+if save.exists():
+    saved = json.loads(save.read_text())
+    if saved.get('scenario') == scenario_id:
+        s = saved
+        history = s.pop('history', {})
+    else:
+        print('Scenario changed. Starting a fresh rehearsal.')
+        run(steps[0].get('onEnter', []))
+else:
+    run(steps[0].get('onEnter', []))
+
 
 def tick():
-    if not s['due'] or s['paused']:return
-    k,deadline=s['due']
-    if time.time()<deadline:return
-    s['due']=None
-    if k=='repair':
-        mark('alert')
-        cue('alert','PROXIMITY ALERT')
-    else:deliver(1 if k=='sent' else 5)
-    s['rev']=secrets.token_hex(6)
-    persist()
+    if s['paused']:
+        return
+    while s['timers'] and s['timers'][0]['due'] <= time.time():
+        run(s['timers'].pop(0)['actions'])
 
-def present(title,body):
-    s['display']=dict(title=title,body=body)
 
-def scan():
-    n=s['n']
-    d=s['done']
-    if 'return' in d:return 7
-    if n>=3:return 6
-    if 'wave' in d:return 5
-    if 'alert' in d:return 4
-    if 'repair' in d:return 3
-    if 'delegates' in d:return 2
-    return int('kolob' in d)
-def destination(code):
-    d=s['done']
-    if s['n']==0 and 'delegates' not in d:
-        j=int('banana' in d)
-        if code==cfg['coordinates'][j]:return ['banana','delegates'][j]
-    if 'return' in d and 'gift' not in d and code=='pad':return 'gift'
 def advance():
-    n=s['n']
-    if n>=len(steps):return
-    history[str(n)]=json.loads(json.dumps(s))
-    s['n']=n=n+1
-    if n in (1,2,4):deliver({1:2,2:3,4:6}[n])
-    if n==3:
-        cue('pocket','SUBSPACE CONTACT LOST','pocket')
-def action(role,a):
-    global s,screen
-    op=a.get('op')
-    q=s['queue']
-    d=s['done']
-    n=s['n']
-    if role=='crew' and op=='leave':
-        s['display']=None
+    n = s['n']
+    history[str(n)] = deepcopy(s)
+    s['n'] += 1
+    run(steps[n+1].get('onEnter', []))
+
+
+def gm(op, a):
+    global s
+    n = s['n']
+    gate = steps[n].get('requires')
+    if op == 'reset':
+        s = fresh()
+        history.clear()
+        run(steps[0].get("onEnter", []))
+    elif op == 'restore' and type(a.get('num')) is int and str(a['num']) in history:
+        i = a['num']
+        s = deepcopy(history[str(i)])
+        for k in list(history):
+            if int(k) >= i:
+                del history[k]
+    elif op == 'pause':
+        now = time.time()
+        if s['paused']:
+            delta = now - s['paused']
+            s['start'] += delta
+            for timer in s['timers']:
+                timer['due'] += delta
+        s['paused'] = False if s['paused'] else now
+    elif op == 'skip' and s['queue']:
+        mark(s['queue'].pop(0)['finish'])
+    elif op == 'override' and gate:
+        s['queue'].clear()
+        s['timers'].clear()
+        mark(gate)
+        advance()
+    elif op == 'next' and not s['queue'] and not s['paused'] and gate in s['done']:
+        advance()
+
+
+def action(role, a):
+    op = a.get('op')
+    q = s['queue']
+    if role == 'crew' and op == 'leave':
+        s['display'] = None
         return
-    if role=='bridge':
-        if op=='ack' and q and q[0]['id']==a.get('id'):mark(q.pop(0)['finish'])
+    if role == 'bridge':
+        if op == 'ack' and q and q[0]['id'] == a.get('id'):
+            mark(q.pop(0)['finish'])
         return
-    if a.get('rev')!=s['rev']:return
-    if role=='gm':
-        if op=='reset':
-            s=fresh()
-            history.clear()
-        elif op=='restore' and str(a.get('num')) in history:
-            i=a['num']
-            s=json.loads(json.dumps(history[str(i)]))
-            for k in list(history):
-                if int(k)>=i:del history[k]
-        elif op=='pause':
-            if s['paused']:
-                delta=time.time()-s['paused']
-                s['start']+=delta
-                if s['due']:s['due'][1]+=delta
-            s['paused']=False if s['paused'] else time.time()
-        elif op=='skip' and q:mark(q.pop(0)['finish'])
-        elif op=='override' and n<len(steps):
-            q.clear();s['due']=None
-            mark(steps[n][2])
-            advance()
-        elif op=='next' and not q and not s['paused'] and n<len(steps) and steps[n][2] in d:advance()
+    if a.get('rev') != s['rev']:
         return
-    if role!='crew' or q or s['paused'] or 'landing' in d:return
-    if op=='phaser':cue('phaser')
-    elif op=='scan':
-        k='scan'+str(scan())
-        cue(k,'Sensor sweep',k)
-    elif op=='play' and a.get('num') in s['mail']:
-        i=a['num']
-        title,k=messages[i]
-        body=('Computer • Received at 0400 hours\n\n' if i==0 else '')+lines[k]
-        present(title,body)
-        if k not in d:
-            if i==0:cue('archive',title,body=body)
-            cue(k,title,k,body)
-    elif op in ('specialists','broadcast','relay'):
-        k,title={'specialists':('specialists','Contact specialists'),
-                 'broadcast':('sent','System-wide distress call response'),
-                 'relay':('relay','Message to relay')}[op]
-        if k in d or (k=='sent' and 'specialists' not in d) or (k=='relay' and ('wave' not in d or n!=2)):return
-        present(title,lines[k])
-        cue(k,title,k)
-    elif op=='energize':
-        k=destination(a.get('code'))
-        if k:cue('banana' if k=='banana' else 'transport','',k)
-    elif op=='land' and n==5:cue('landing','Landing sequence','landing')
-def state(role,a):
-    global screen
-    tick()
-    seen[role]=time.time()
-    if role=='crew':screen=a.get('screen','Main')
-    if a.get('op'):
-        before=json.dumps(s)
-        action(role,a)
-        if before!=json.dumps(s):
-            s['rev']=secrets.token_hex(6)
-            persist()
-    n=s['n']
-    q=s['queue']
-    d=s['done']
-    out=dict(rev=s['rev'],paused=bool(s['paused']),busy=bool(q),ended='landing' in d)
-    if role=='bridge':
-        out.update(event=q[0] if q else None,display=s['display'],lost=n>=3 and 'return' not in d)
-    elif role=='crew':
-        out.update(mail=[[i,messages[i][0],messages[i][1] not in d] for i in s['mail']],
-          aligned=True,organic='wave' in d,pad=bool(destination('pad')),valid=bool(destination(a.get('code'))),
-          target=sum(k in d for k in ['banana','delegates','gift']),sweep='alert' in d and 'scan4' not in d,
-          specialists='specialists' not in d,broadcast='specialists' in d and 'sent' not in d,
-          relay='wave' in d and n==2 and 'relay' not in d,land=n==5)
+    if role == 'gm':
+        gm(op, a)
+        return
+    if role != 'crew' or q or s['paused'] or s['ended']:
+        return
+    if op == 'scan':
+        sensors = cfg['sensors']
+        rule = next(r for r in sensors['rules'] if matches(r['when']))
+        cue(rule['event'], sensors['label'], True)
+    elif op == 'play':
+        i = a.get('num')
+        if type(i) is not int or not 0 <= i < len(s['mail']):
+            return
+        key = s['mail'][i]
+        message = messages[key]
+        title = message['title']
+        body = message.get('prefix','') + cfg['lines'][key]
+        s['display'] = dict(title=title, body=body)
+        if key not in s['done']:
+            if 'intro' in message:
+                cue(message['intro'], title, body=body)
+            cue(key, title, True, body)
+    elif op == 'energize':
+        for route in available('routes'):
+            if route['code'] == a.get('code'):
+                cue(route['event'], finish=True)
+                break
     else:
-        out.update(countdown=[s['due'][0],max(0,round(s['due'][1]-(s['paused'] or time.time()),1))] if s['due'] else None,n=n,step=steps[n] if n<len(steps) else ['Await landing','Crew engages landing sequence.',''],
-          ready=n<len(steps) and steps[n][2] in d,screen=screen,online=[r for r in ['bridge','crew'] if time.time()-seen.get(r,0)<5],
-          elapsed=int((s['paused'] or time.time())-s['start']),history=[[i,steps[int(i)][0]] for i in history])
+        for button in available('buttons'):
+            if button['op'] == op:
+                key = button['event']
+                if button['pin']:
+                    s['display'] = dict(title=button['title'], body=cfg['lines'][key])
+                cue(key, button['title'], button['finish'])
+                break
+
+
+def state(role, a):
+    global screen
+    if s['timers'] and not s['paused'] and s['timers'][0]['due'] <= time.time():
+        tick()
+        s['rev'] = secrets.token_hex(6)
+        persist()
+    seen[role] = time.time()
+    if role == 'crew':
+        screen = a.get('screen','Main')
+    if a.get('op'):
+        before = deepcopy(s)
+        action(role, a)
+        if before != s:
+            s['rev'] = secrets.token_hex(6)
+            persist()
+    n, q, done = s['n'], s['queue'], s['done']
+    views = cfg['views']
+    out = dict(rev=s['rev'], paused=bool(s['paused']), busy=bool(q), ended=s['ended'],
+               ending=views['ending'])
+    if role == 'bridge':
+        out.update(event=q[0] if q else None, display=s['display'],
+                   lost=matches(views['lost']['when']), lostView=views['lost'],
+                   ambient=cfg['ambient'], clips=sorted({v.get('audio',k) for k,v in events.items()}))
+    elif role == 'crew':
+        routes = available('routes')
+        pad = next((r['label'] for r in routes if r['code']=='pad'), '')
+        out.update(mail=[[i, messages[k]['title'], k not in done] for i,k in enumerate(s['mail'])],
+                   buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')],
+                   warning=views['inhibit']['text'] if matches(views['inhibit']['when']) else '',
+                   pad=pad, valid=any(r['code']==a.get('code') for r in routes),
+                   target=[r['event'] for r in routes], sweep=matches(cfg['sensors']['flashWhen']),
+                   sensorLabel=cfg['sensors']['label'])
+    else:
+        now = s['paused'] or time.time()
+        step = steps[n]
+        gate = step.get('requires','')
+        out.update(countdowns=[[t['label'],max(0,round(t['due']-now,1))] for t in s['timers']],
+                   n=n, total=len(steps)-1, step=[step['title'],step['note'],gate],
+                   ready=gate in done, screen=screen, online=[r for r in ['bridge','crew'] if time.time()-seen.get(r,0)<5],
+                   elapsed=int(now-s['start']), history=[[i,steps[int(i)]['title']] for i in history])
     return out
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
@@ -198,7 +279,7 @@ if __name__=='__main__':
     if not ip or ip=='127.0.0.1':ip=socket.gethostbyname(socket.gethostname())
     server=ThreadingHTTPServer(('',0),Handler)
     base=f'http://{ip}:{server.server_port}'
-    setup='<body style="background:#101423;color:#ffc27a;text-align:center;font:21px system-ui"><h2>03 / PRIVATE PAIRING</h2>'
+    setup='<body style="background:#101423;color:#ffc27a;text-align:center;font:21px system-ui"><h2>04 / PRIVATE PAIRING</h2>'
     for token,role in roles.items():
         url=base+'/'+token
         print(role,url,flush=True)

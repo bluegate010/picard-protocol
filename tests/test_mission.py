@@ -1,0 +1,167 @@
+"""Run the same rehearsal against 3.1 and the declarative engine."""
+import os
+import runpy
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Mission(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        for name in ('scenario.json', 'server.py'):
+            shutil.copy(ROOT / name, tmp.name)
+        self.clock = patch('time.time', return_value=1000)
+        self.now = self.clock.start()
+        self.addCleanup(self.clock.stop)
+        self.load(Path(tmp.name) / 'server.py')
+
+    def load(self, path):
+        self.call = runpy.run_path(str(path))['state']
+
+    def send(self, op='', role='crew', **args):
+        rev = self.call(role, {})['rev']
+        return self.call(role, dict(op=op, rev=rev, **args))
+
+    def drain(self, *keys):
+        for key in keys:
+            e = self.send(role='bridge')['event']
+            self.assertTrue(e, key)
+            self.assertEqual(e['key'], key)
+            self.send('ack', 'bridge', id=e['id'])
+        self.assertFalse(self.send(role='bridge')['event'])
+
+    def test_flight(self):
+        def play(i, *keys):
+            self.send('play', num=i)
+            self.drain(*keys)
+
+        def scan(i, *extra):
+            self.send('scan')
+            self.drain('scan'+str(i), *extra)
+
+        def advance(n, cue='incoming'):
+            self.assertEqual(self.send('next', 'gm')['n'], n)
+            self.drain(cue)
+
+        self.send('broadcast')
+        self.send('relay')
+        self.send('land')
+        self.send('energize', code='874296')
+        self.drain()
+        scan(0)
+        play(0, 'archive', 'distress')
+        play(0)
+        self.send('specialists')
+        self.drain('specialists')
+        self.send('broadcast')
+        self.drain('sent')
+        self.now.return_value += 29
+        self.drain()
+        self.send('pause','gm')
+        self.now.return_value += 60
+        self.drain()
+        self.send('pause','gm')
+        self.now.return_value += 1
+        self.drain('incoming')
+        play(1, 'kolob')
+        scan(1)
+        for code, key in [('742961','banana'),('874296','transport')]:
+            self.assertTrue(self.send(code=code)['valid'])
+            self.send('energize', code=code)
+            self.drain(key)
+        scan(2)
+        advance(1)
+        play(2, 'components')
+        advance(2)
+        play(3, 'repair')
+        scan(3)
+        self.now.return_value += 5
+        self.drain('alert')
+        self.assertTrue(self.send()['sweep'])
+        scan(4, 'incoming')
+        scan(4)
+        play(4, 'wave')
+        scan(5)
+        self.send('relay')
+        self.drain('relay')
+        self.now.return_value += 2
+        self.drain('incoming')
+        play(5, 'farewell')
+        advance(3, 'pocket')
+        self.assertTrue(self.send(role='bridge')['lost'])
+        scan(6)
+        advance(4)
+        play(6, 'return')
+        scan(7)
+        self.assertTrue(self.send()['pad'])
+        self.send('energize', code='pad')
+        self.drain('transport')
+        self.assertEqual(self.send('next','gm')['n'],5)
+        self.send('land')
+        self.drain('landing')
+        self.assertTrue(self.send()['ended'])
+
+    def test_controls(self):
+        self.assertEqual(self.send('next','gm')['n'],0)
+        self.send('phaser')
+        self.load(Path('server.py').resolve())
+        self.assertTrue(self.send()['busy'])
+        self.send('skip','gm')
+        self.drain()
+        self.assertEqual(self.send('override','gm')['n'],1)
+        self.assertEqual(self.send('restore','gm',num=0)['n'],0)
+        self.drain()
+        self.assertFalse(self.send('reset','gm')['ready'])
+
+
+class Engine(unittest.TestCase):
+    def setUp(self):
+        import json
+        self.cfg = json.loads((ROOT/'scenario.json').read_text())
+
+    def test_validation(self):
+        from scenario_rules import validate
+        from copy import deepcopy
+        for group, field, value in [
+            ('routes', 'event', 'missing'), ('buttons', 'when', {'stage':'absent'}),
+            ('stages','requires','absent'), ('buttons','when',{'typo':'wave'}),
+            ('stages','onEnter',[{'deliver':'absent'}]),
+            ('stages','onEnter',[{'after':-5,'actions':[],'label':'bad'}]),
+        ]:
+            with self.subTest(group=group, field=field):
+                bad = deepcopy(self.cfg)
+                bad[group][0][field] = value
+                with self.assertRaises(ValueError):
+                    validate(bad)
+
+    def test_custom_scenario(self):
+        import json
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        path = Path(tmp.name)
+        shutil.copy(ROOT/'server.py', path)
+        self.cfg['stages'][0]['onEnter'] = [
+            dict(after=4,label='Later',actions=[dict(end=True)]),
+            dict(after=2,label='First',actions=[dict(mark='custom')])]
+        self.cfg['events']['custom'] = dict(onComplete=[dict(display=dict(title='New',body='Text'))])
+        (path/'scenario.json').write_text(json.dumps(self.cfg))
+        with patch('time.time', return_value=100) as clock:
+            state = runpy.run_path(str(path/'server.py'))['state']
+            self.assertEqual(state('gm',{})['countdowns'],[['First',2],['Later',4]])
+            rev = state('gm',dict(op='pause',rev=0))['rev']
+            clock.return_value += 10
+            state = runpy.run_path(str(path/'server.py'))['state']
+            state('gm',dict(op='pause',rev=rev))
+            clock.return_value += 2
+            self.assertEqual(state('bridge',{})['display']['title'],'New')
+            self.assertEqual(state('gm',{})['countdowns'],[['Later',2]])
+            clock.return_value += 2
+            self.assertTrue(state('crew',{})['ended'])
