@@ -1,0 +1,94 @@
+{
+  "messages": [
+    [
+      "Outpost M • Urgent",
+      "distress"
+    ],
+    [
+      "Kolob Prime",
+      "kolob"
+    ],
+    [
+      "Engineering • Components",
+      "components"
+    ],
+    [
+      "Engineering • Relay status",
+      "repair"
+    ],
+    [
+      "Engineering • Priority one",
+      "wave"
+    ],
+    [
+      "Engineering • Instructions",
+      "farewell"
+    ],
+    [
+      "Unidentified transmission",
+      "return"
+    ]
+  ],
+  "lines": {
+    "incoming": "Incoming transmission.",
+    "archive": "Transmission received at 0400 hours.",
+    "specialists": "See communications device.",
+    "banana": "Transport complete. One banana received.",
+    "alert": "Warning, proximity alert.",
+    "pocket": "Pocket universe established.",
+    "landing": "Landing sequence engaged. U.S.S. Enterprise descending to the surface of Kolob.",
+    "sent": "All stations in the Kolob system, this is the Enterprise responding to the distress call from Outpost M. Our engineer is working at the relay. Does anyone else require assistance? Please respond on this frequency. Enterprise out.",
+    "scan0": "System scan complete. Planet Kolob and Federation Outpost M detected. Outpost M has sent a distress call. Lieutenant Commander La Forge has been dispatched to attempt repairs.",
+    "scan1": "Two transporter beacons detected. Signal calibration required.",
+    "scan2": "Relay remains offline. Engineering personnel detected at the repair site.",
+    "scan3": "Relay operational. Communications and power distribution restored.",
+    "scan4": "Energy wave approaching. Composition unknown.",
+    "scan5": "Plasma wave approaching. Annihilation imminent.",
+    "scan6": "No readings available from Kolob or Outpost M.",
+    "scan7": "Kolob and Outpost M detected. Both locations stable. Organic transport remains unavailable.",
+    "distress": "Any Federation vessel in range, this is Outpost M. Our relay has gone down. We’re on emergency reserves, and we’ve already shut down every system we can spare.\n\nIf you can reach the relay, please send an engineer. We’ve begun preparing to evacuate, but we have years of living research in our gardens and seed banks. Shuttles could get us out, but they can’t carry those collections.\n\nIf there’s a way to keep this station alive, we’re asking you to try it. Even at personal risk to ourselves.\n\nOutpost M to any vessel in range. Please! Do you copy? Do you co—",
+    "kolob": "Enterprise.\nCortés at Tenochtitlan.\nGrant, when hunger kills.\nAncient enemies at David’s Camp.\nSeven. Four. Two. … Nine. Six. One.\nHorsemen of the Apocalypse. R.\nFrench Hens. L.\nKolob Prime out.",
+    "components": "Engineering to bridge. I need replacement components down here. The transport array in Engineering has the sequence. Follow its instructions, then pass the components through the transporter in order. I’ll take them one at a time.",
+    "repair": "Bridge, the last component is in. The relay is back online. Outpost M reports full power to the gardens and seed banks. You just saved years of work. Nice going.",
+    "wave": "Bridge, I recognize those readings. That’s a plasma wave. A star in the next system has gone nova. When that wave hits, it’ll wipe out everything in the Kolob system.\n\nI’ve got one idea. We can use the relay to enclose the entire system in a pocket universe. The Enterprise will stay outside the pocket universe. Your shields will protect the ship when the wave hits. Everything inside the pocket will be beyond its reach. As far as I can tell, the separation would be permanent.\n\nOne other thing. The wave’s already interfering with the transporters. We can’t beam organic matter. I’d be staying here. The Station Chief and the Kolobian Envoy would be stranded aboard the Enterprise.\n\nIt’s your call. Send your orders to the relay.",
+    "farewell": "Orders received. Go to Engineering. The pocket universe generator is stored there in an isolinear cube. Assemble the cube and the field will form around the system. I’ll keep the relay steady from this end.\n\nIt’s been a pleasure serving with you. La Forge out.",
+    "return": "Enterprise? It’s Geordi. Can you hear me?\n\nWe had a little help. Kolob had a deflector. Outpost M had another. Nobody had thought to use the relay as a third. Together we built a trilateral deflector array and reversed the polarity of our quantum states. We’re back in our parent universe. Your universe.\n\nThe transporters still can’t handle organic matter. But I met someone on Kolob who’d like to send you a gift. Sending transporter coordinates now.",
+    "relay": "Enterprise to relay. We authorize the pocket universe. Protect Kolob and Outpost M. Send us your instructions. Enterprise out."
+  },
+  "coordinates": [
+    "742961",
+    "874296"
+  ],
+  "steps": [
+    [
+      "Request components",
+      "Both delegates should be aboard.",
+      "delegates"
+    ],
+    [
+      "Confirm repair",
+      "Verify physical delivery in order.",
+      "components"
+    ],
+    [
+      "Establish pocket universe",
+      "Verify the cube is assembled.",
+      "farewell"
+    ],
+    [
+      "Receive unidentified signal",
+      "Allow silence. Prepare the gift.",
+      "pocket"
+    ],
+    [
+      "Enable landing",
+      "Wait for flute reveal and invitation.",
+      "gift"
+    ]
+  ],
+  "delays": {
+    "sent": 30,
+    "repair": 5,
+    "relay": 2
+  }
+}

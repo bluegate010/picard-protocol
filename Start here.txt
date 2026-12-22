@@ -1,0 +1,55 @@
+THE PICARD PROTOCOL   /   3.1   •   PRIVATE REHEARSAL BUILD
+
+Keep this folder and the GM phone out of player view. Leave 2.2 intact as backup.
+Use one Mac running Python 3.10+ and a trusted shared Wi-Fi network. No pip install.
+Keep all devices awake and the bridge tab visible. Use a separate phone for FaceTime.
+
+1  Unzip on the Mac. Double-click Start.command. If macOS blocks it, open Terminal,
+   type cd followed by a space, drag the unzipped folder in and press Return.
+   Run python3 server.py and allow local connections. Leave Terminal open.
+2  Scan CREW on the iPad and GM on the private iPhone. If needed, use the full
+   addresses in Terminal. Relaunching generates new addresses. Open the bridge
+   link on the Mac in Chrome and click Enable sound. Check both devices online
+   on GM. Try phasers, a scan and the archived call. Check volume.
+3  Use Manual controls > Reset mission before play. Return the crew to Main command.
+   The clock starts at reset. The archived call waits silently. The crew taps
+   Comms, then the message. Everything else arrives with an incoming announcement.
+   Wait for playback to finish before requesting another sound or action.
+4  For final audio, see Recording guide.txt. Add MP3s before opening the bridge,
+   then reload and enable sound. Missing files use browser speech, text or tones.
+   If speech is unavailable, read the displayed script. Music and ambience require MP3s.
+   Edit scenario.json for script or coordinate changes, then restart and reset.
+
+AUTOMATIC SEQUENCE
+The transporter works immediately. Listen for the effect. Pass the banana on
+742–961 and have both delegates enter on 874–296. No GM phone notification.
+Comms shows received messages on the left and outgoing calls on the right.
+Open the archived distress call. First play includes audio. Select any read
+message for text only. Main command clears the selection on the MacBook.
+Contact specialists plays directions to the FaceTime phone, then disappears.
+Wait for the specialists to prompt the flashing distress response. The new
+outgoing scripts play automatically on selection. No live channel to close.
+Thirty seconds after the broadcast finishes, Kolob calls.
+
+GM WATCH • FIVE ADVANCES
+1  After both delegates arrive, request components. Physical delivery only.
+2  Confirm successful repairs after checking the order. Five seconds after
+   the crew finishes hearing that report the proximity alert will sound.
+   Sensor sweep triggers the emergency call. Let the crew discuss the choice.
+   Tapping Send message to relay authorizes the plan immediately. Two seconds
+   after the recording ends, the instructions arrive automatically.
+3  Once the cube is complete, establish the pocket universe.
+4  After the silence, send the unidentified transmission. Prepare the box.
+   The stored Kolob pad replaces both coordinate inputs. Select it and energize.
+5  After the reveal and invitation, enable landing. The Enterprise itself lands.
+
+RECOVERY
+Pause holds countdowns, new actions and the clock. The current clip can finish. Finish current
+clip skips one item and applies its consequences. Forced advance bypasses the
+current prerequisite. Use it only after reading any missed dialogue aloud.
+Before… restores a checkpoint before that GM cue. It removes later checkpoints.
+Check physical props separately. For network loss, reopen the same address.
+For a server restart, pair again and enable sound. session.json keeps progress.
+An interrupted clip may restart. If the bridge is down, use the recording guide
+and Finish current clip on GM. If the whole system fails, run the five GM beats aloud.
+Stop with Control-C in Terminal. Keep session.json private.
