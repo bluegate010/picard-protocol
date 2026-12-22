@@ -283,6 +283,8 @@ def debug_page():
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
+        if self.path == '/theme.css':
+            return self.send(Path('theme.css').read_bytes(), 'text/css; charset=utf-8')
         if self.path in ('/setup', '/debug'):
             if self.client_address[0] != '127.0.0.1':
                 return self.send_error(404)

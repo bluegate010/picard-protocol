@@ -18,7 +18,7 @@ class Devices(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.addCleanup(os.chdir, os.getcwd())
-        for name in ('server.py','scenario.json','panel.html','debug.html'):
+        for name in ('server.py','scenario.json','panel.html','debug.html','theme.css'):
             shutil.copy(ROOT/name, tmp.name)
         app = runpy.run_path(str(Path(tmp.name)/'server.py'))
         server = app['ThreadingHTTPServer'](('127.0.0.1',0),app['Handler'])
@@ -42,6 +42,9 @@ class Devices(unittest.TestCase):
             with urlopen(req,timeout=3) as res:
                 return json.load(res)
 
+        with urlopen(base+'/theme.css',timeout=3) as response:
+            self.assertEqual(response.headers.get_content_type(), 'text/css')
+            self.assertIn(b'data:font/woff;base64,',response.read())
         for role,url in urls.items():
             with urlopen(url,timeout=3) as response:
                 self.assertIn(f"const role='{role}'",response.read().decode())
