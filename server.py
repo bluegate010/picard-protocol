@@ -288,6 +288,12 @@ def state(role, a):
         now = s['paused'] or time.time()
         step = steps[n]
         gate = step.get('requires','')
+        # Show the whole stage's numeric routes, including the next locked one.
+        out['coordinates'] = [
+            [r['event'], r['code'][:3] + '-' + r['code'][3:], r['event'] in done]
+            for r in cfg['routes'] if r['code'] != 'pad'
+            and r['when'].get('stage') == step['id'] and gate not in done
+        ]
         out['clipPlaying'] = bool(playing_id and time.time()-seen.get('bridge',0) < 2)
         out.update(countdowns=[[t['label'],max(0,round(t['due']-now,1))] for t in s['timers']],
                    n=n, total=len(steps)-1, step=[step['title'],step['note'],gate],

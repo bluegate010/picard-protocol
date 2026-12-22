@@ -62,6 +62,11 @@ class Mission(unittest.TestCase):
 
         self.assertEqual(chart()['mode'], 'offline')
 
+        coords = [['banana','742-961',False],['delegates','874-296',False]]
+        self.assertEqual(self.send(role='gm')['coordinates'], coords)
+        for role in ('crew','bridge'):
+            self.assertNotIn('coordinates', self.send(role=role))
+
         def buttons():
             return {b['op']: b for b in self.send()['buttons']}
 
@@ -113,7 +118,10 @@ class Mission(unittest.TestCase):
         for code, key in [('742961','banana'),('874296','transport')]:
             self.assertTrue(self.send(code=code)['valid'])
             self.send('energize', code=code)
+            self.assertEqual(self.send(role='gm')['coordinates'], coords)
             self.drain(key)
+            coords[0][2] = True
+        self.assertEqual(self.send(role='gm')['coordinates'], [])
         scan(2)
         advance(1)
         play(2, 'components')
