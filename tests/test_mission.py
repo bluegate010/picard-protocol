@@ -61,6 +61,7 @@ class Mission(unittest.TestCase):
             return {b['op']: b for b in self.send()['buttons']}
 
         self.assertNotIn('specialists', buttons())
+        self.assertNotIn('broadcast', buttons())
         self.send('specialists')
         self.send('broadcast')
         self.send('relay')
@@ -77,11 +78,11 @@ class Mission(unittest.TestCase):
         self.assertNotIn('specialists', buttons())
         self.assertTrue(self.send(role='bridge')['event']['body'].startswith('Any Federation vessel'))
         self.drain('distress')
-        self.assertIn('specialists', buttons())
+        self.assertNotIn('specialists', buttons())
+        self.assertEqual(buttons()['broadcast']['style'], 'flash')
         play(0)
-        self.send('specialists')
-        self.drain('specialists')
         self.send('broadcast')
+        self.assertNotIn('broadcast', buttons())
         self.drain('sent')
         self.now.return_value += 4
         self.drain()
@@ -94,7 +95,16 @@ class Mission(unittest.TestCase):
         stamp = time.strftime('%H%M', time.localtime(self.now.return_value))
         self.now.return_value += 120
         self.assertEqual(self.send()['mail'][1][1], stamp+' • Kolob Prime')
-        play(1, 'kolob')
+        self.assertNotIn('specialists', buttons())
+        self.send('play', num=1)
+        self.assertNotIn('specialists', buttons())
+        self.drain('kolob')
+        self.assertEqual(buttons()['specialists']['style'], 'flash')
+        self.assertFalse(self.send('energize', code='742961')['valid'])
+        self.drain()
+        self.send('specialists')
+        self.assertNotIn('specialists', buttons())
+        self.drain('specialists')
         scan(1)
         for code, key in [('742961','banana'),('874296','transport')]:
             self.assertTrue(self.send(code=code)['valid'])
@@ -109,7 +119,9 @@ class Mission(unittest.TestCase):
         self.now.return_value += 5
         self.drain('alert')
         self.assertTrue(self.send()['sweep'])
-        scan(4, 'incoming')
+        self.assertFalse(self.send('scan')['sweep'])
+        self.drain('scan4', 'incoming')
+        self.assertFalse(self.send()['sweep'])
         scan(4)
         play(4, 'wave')
         scan(5)

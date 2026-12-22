@@ -98,13 +98,13 @@
   },
   "buttons": [
     {
-      "op": "specialists",
-      "event": "specialists",
-      "label": "Contact specialists",
-      "title": "Contact specialists",
+      "op": "broadcast",
+      "event": "sent",
+      "label": "Send system-wide distress call response",
+      "title": "System-wide distress call response",
       "when": {
-        "notCompleted": "specialists",
-        "completed": "distress"
+        "completed": "distress",
+        "notCompleted": "sent"
       },
       "location": "comms",
       "style": "flash",
@@ -112,13 +112,13 @@
       "finish": true
     },
     {
-      "op": "broadcast",
-      "event": "sent",
-      "label": "Send system-wide distress call response",
-      "title": "System-wide distress call response",
+      "op": "specialists",
+      "event": "specialists",
+      "label": "Contact specialists",
+      "title": "Contact specialists",
       "when": {
-        "completed": "specialists",
-        "notCompleted": "sent"
+        "notCompleted": "specialists",
+        "completed": "kolob"
       },
       "location": "comms",
       "style": "flash",
@@ -229,7 +229,8 @@
         "notCompleted": [
           "banana",
           "delegates"
-        ]
+        ],
+        "completed": "specialists"
       }
     },
     {

@@ -32,7 +32,7 @@ function render(){
  let html=page==='Main'?'':btn('‹ Main command','home',flash?'flash':'violet')
  if(page==='Main')html+='<h2>Command systems</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transporter control','transport',padReady?'flash':'')+controls('main')+'</div>'+controls('footer')
  if(page==='Comms'){
- let inbox=s.mail.map(([i,t,u])=>btn((u?'● ':'')+t,'play',u?'flash':'blue',false,i)).join('')
+ let inbox=s.mail.map(([i,t,u])=>btn(t,'play',u?'flash':'blue',false,i)).join('')
  let out=controls('comms')
  html+='<div class="grid panes"><div><small>INCOMING TRANSMISSIONS</small>'+inbox+'</div><div><small>OUTGOING</small>'+(out||'<small>No open channels</small>')+'</div></div>'
  }

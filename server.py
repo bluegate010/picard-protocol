@@ -60,6 +60,10 @@ def available(section):
     return [item for item in cfg[section] if matches(item['when'])]
 
 
+def sensor_event():
+    return next(r['event'] for r in cfg['sensors']['rules'] if matches(r['when']))
+
+
 def cue(key, title='', finish=False, body=None):
     event = events[key]
     audio = event.get('audio', key)
@@ -174,9 +178,7 @@ def action(role, a):
     if role != 'crew' or q or s['paused'] or s['ended']:
         return
     if op == 'scan':
-        sensors = cfg['sensors']
-        rule = next(r for r in sensors['rules'] if matches(r['when']))
-        cue(rule['event'], sensors['label'], True)
+        cue(sensor_event(), cfg['sensors']['label'], True)
     elif op == 'play':
         i = a.get('num')
         if type(i) is not int or not 0 <= i < len(s['mail']):
@@ -238,10 +240,11 @@ def state(role, a):
         out.update(locked=s['ended'] or any(a.get('end') for a in finishing),
                    mail=[[i, s['received'][k] + ' • ' + messages[k]['title'],
                           k not in done and k not in pending] for i,k in enumerate(s['mail'])],
-                   buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')],
+                   buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')
+                            if b['event'] not in pending],
                    warning=views['inhibit']['text'] if matches(views['inhibit']['when']) else '',
                    pad=pad, padUsed=pad_used and not routes, valid=any(r['code']==a.get('code') for r in routes),
-                   target=[r['event'] for r in routes], sweep=matches(cfg['sensors']['flashWhen']),
+                   target=[r['event'] for r in routes], sweep=matches(cfg['sensors']['flashWhen']) and sensor_event() not in pending,
                    sensorLabel=cfg['sensors']['label'])
     else:
         now = s['paused'] or time.time()

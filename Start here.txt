@@ -27,15 +27,14 @@ and count as connected devices. Close other Bridge tabs to avoid duplicate audio
 Choose Back to pairing before connecting physical devices. Reset before play.
 
 AUTOMATIC SEQUENCE
-The transporter works immediately. Listen for the effect. Pass the banana on
-742–961 and have both delegates enter on 874–296. No GM phone notification.
-Comms shows received messages on the left and outgoing calls on the right.
-Open the archived distress call. First play includes audio. Select any read
-message for text only. Main command clears the selection on the MacBook.
-After the distress call finishes, Contact specialists appears and plays directions to the FaceTime phone, then disappears.
-Wait for the specialists to prompt the flashing distress response. The new
-outgoing scripts play automatically on selection. No live channel to close.
-Five seconds after the broadcast finishes, Kolob calls.
+Open the archived distress call in Comms. Read messages reopen as text only.
+Main command clears the selection on the MacBook.
+After the call finishes, send the system-wide distress call response.
+Kolob Prime replies five seconds after the broadcast finishes.
+Play the reply to reveal Contact specialists. Select it for the FaceTime prompt.
+The transporter accepts coordinates after that prompt finishes.
+Listen for the effect. Pass the banana on 742–961 and have both delegates
+enter on 874–296. No GM phone notification.
 
 GM WATCH • FIVE ADVANCES
 1  After both delegates arrive, request components. Physical delivery only.
