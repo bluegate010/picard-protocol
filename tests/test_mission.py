@@ -1,4 +1,5 @@
 """Run the same rehearsal against 3.1 and the declarative engine."""
+import json
 import os
 import time
 import runpy
@@ -95,7 +96,7 @@ class Mission(unittest.TestCase):
         self.assertFalse(self.send('scan')['sweep'])
         self.assertNotIn('broadcast', buttons())
         self.assertEqual(self.send(role='bridge')['event']['body'],
-                         'Sensors indicate that the nearest Class M planet is Kolob Prime. It displays abundant energy supplies and would be suitable to relocate inhabitants of the BioScience Outpost M if necessary.')
+                         json.loads(Path('scenario.json').read_text())['lines']['scankolob'])
         self.drain('scankolob')
         self.assertFalse(self.send()['sweep'])
         self.assertEqual(buttons()['broadcast']['label'], 'Hail Kolob Prime')
@@ -136,8 +137,19 @@ class Mission(unittest.TestCase):
         scan(2)
         advance(1)
         play(2, 'components')
-        advance(2)
-        play(3, 'repair')
+        self.assertEqual(self.send(role='gm')['nextLabel'], 'Geordi confirms repair')
+        self.assertEqual(self.send('next','gm')['n'], 2)
+        self.now.return_value += 10
+        self.assertEqual(self.send(role='gm')['countdowns'], [])
+        self.drain('transport')
+        self.assertTrue(self.send('phaser')['busy'])
+        self.now.return_value += 2.99
+        self.drain()
+        self.assertEqual(len(self.send()['mail']), 3)
+        self.now.return_value += .01
+        self.drain('repair')
+        self.assertFalse(self.send()['mail'][3][2])
+        play(3)
         self.assertEqual(chart()['mode'], 'online')
         scan(3)
         self.now.return_value += 5

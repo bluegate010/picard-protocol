@@ -89,7 +89,11 @@ def run(actions):
         if 'deliver' in action:
             key = action['deliver']
             if key not in s['mail']:
-                cue(cfg['notification'])
+                if action.get('autoplay'):
+                    s['display'] = None
+                    cue(key, messages[key]['title'], True)
+                else:
+                    cue(cfg['notification'])
                 s['mail'].append(key)
                 s['received'][key] = receipt(key)
         elif 'cue' in action:
@@ -100,7 +104,8 @@ def run(actions):
             s['display'] = action['display']
         elif 'after' in action:
             deadline = (s['paused'] or time.time()) + action['after']
-            s['timers'].append(dict(due=deadline, label=action['label'], actions=action['actions']))
+            s['timers'].append(dict(due=deadline, label=action['label'], actions=action['actions'],
+                                    reserveAudio=action.get('reserveAudio', False)))
             s['timers'].sort(key=lambda timer: timer['due'])
         elif 'end' in action:
             s['ended'] = True
@@ -174,6 +179,10 @@ def gm(op, a):
         advance()
 
 
+def audio_reserved():
+    return any(t.get('reserveAudio') for t in s['timers'])
+
+
 def action(role, a):
     op = a.get('op')
     q = s['queue']
@@ -189,7 +198,7 @@ def action(role, a):
     if role == 'gm':
         gm(op, a)
         return
-    if role != 'crew' or q or s['paused'] or s['ended']:
+    if role != 'crew' or q or audio_reserved() or s['paused'] or s['ended']:
         return
     if op == 'scan':
         cue(sensor_event(), cfg['sensors']['label'], True)
@@ -266,6 +275,7 @@ def state(role, a):
                    lost=matches(views['lost']['when']), lostView=views['lost'],
                    ambient=cfg['ambient'], clips=sorted({v.get('audio',k) for k,v in events.items()}))
     elif role == 'crew':
+        out['busy'] = bool(q) or audio_reserved()
         routes = available('routes')
         pad = next((r['label'] for r in routes if r['code']=='pad'), '')
         # Lock navigation as soon as the closing clip starts, before its acknowledgment.
@@ -300,6 +310,7 @@ def state(role, a):
             and r['when'].get('stage') == step['id'] and gate not in done
             and matches(r.get('gmWhen',{}))
         ]
+        out['nextLabel'] = step.get('nextLabel',step['title'])
         out['clipPlaying'] = bool(playing_id and time.time()-seen.get('bridge',0) < 2)
         out.update(countdowns=[[t['label'],max(0,round(t['due']-now,1))] for t in s['timers']],
                    n=n, total=len(steps)-1, step=[step['title'],step['note'],gate],

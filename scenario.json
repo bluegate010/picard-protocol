@@ -10,7 +10,8 @@
       "id": "arrival",
       "title": "Request components",
       "note": "Both delegates should be aboard.",
-      "requires": "delegates"
+      "requires": "delegates",
+      "nextLabel": "Geordi requests parts"
     },
     {
       "id": "components",
@@ -21,7 +22,8 @@
         {
           "deliver": "components"
         }
-      ]
+      ],
+      "nextLabel": "Geordi confirms repair"
     },
     {
       "id": "repair",
@@ -30,9 +32,11 @@
       "requires": "farewell",
       "onEnter": [
         {
-          "deliver": "repair"
+          "cue": "partsTransport",
+          "finish": true
         }
-      ]
+      ],
+      "nextLabel": "Activate pocket universe"
     },
     {
       "id": "pocket",
@@ -48,7 +52,8 @@
           "title": "SUBSPACE CONTACT LOST",
           "finish": true
         }
-      ]
+      ],
+      "nextLabel": "Pocket universe reunion"
     },
     {
       "id": "gift",
@@ -59,7 +64,8 @@
         {
           "deliver": "return"
         }
-      ]
+      ],
+      "nextLabel": "Arm landing sequence"
     },
     {
       "id": "landing",
@@ -525,7 +531,6 @@
       "display": "pinned"
     },
     "repair": {
-      "display": "pinned",
       "onComplete": [
         {
           "after": 5,
@@ -576,7 +581,24 @@
       "audio": "transport"
     },
     "armed": {},
-    "scankolob": {}
+    "scankolob": {},
+    "partsTransport": {
+      "audio": "transport",
+      "display": "audioOnly",
+      "onComplete": [
+        {
+          "after": 3,
+          "label": "Repair report",
+          "reserveAudio": true,
+          "actions": [
+            {
+              "deliver": "repair",
+              "autoplay": true
+            }
+          ]
+        }
+      ]
+    }
   },
   "lines": {
     "incoming": "Incoming transmission.",

@@ -107,7 +107,7 @@ Now, the transporters still can’t handle organic matter, but I’ll send you t
 relay.mp3
 Enterprise to relay. We authorize the pocket universe. Protect Kolob and Outpost M. Send us your instructions. Enterprise out.
 
-transport.mp3  •  Delegates and gift. Transporter sound only.
+transport.mp3  •  Delegates, parts, and gift. Transporter sound only.
 phaser.mp3  •  Phaser discharge.
 bridge.mp3  •  Optional looping ambient bed. A synthesized engine hum plays if absent.
 

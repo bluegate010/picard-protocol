@@ -44,10 +44,11 @@ def _validate(cfg):
             ops = set(a) & {'deliver','cue','mark','display','after','end'}
             check(len(ops)==1, f'expected one action in {a}')
             op = ops.pop()
-            allowed = {'cue':{'title','finish'}, 'after':{'label','actions'}}.get(op,set())
+            allowed = {'cue':{'title','finish'}, 'after':{'label','actions','reserveAudio'}, 'deliver':{'autoplay'}}.get(op,set())
             check(not set(a)-{op}-allowed, f'unexpected field in {a}')
             val = a[op]
             if op == 'deliver':
+                check(type(a.get('autoplay',False)) is bool, 'autoplay must be boolean')
                 check(val in cfg['messages'], f'unknown message {val}')
             elif op in ('mark','cue'):
                 event(val)
@@ -58,6 +59,7 @@ def _validate(cfg):
                 text(val,'title','body')
             elif op == 'after':
                 check(type(val) in (float,int) and math.isfinite(val) and val>0, 'invalid timer')
+                check(type(a.get('reserveAudio',False)) is bool, 'reserveAudio must be boolean')
                 text(a,'label')
                 actions(a['actions'])
             elif op == 'end':
@@ -92,6 +94,8 @@ def _validate(cfg):
         text(cfg['lines'], k)
     for i,stage in enumerate(stages):
         text(stage,'title','note')
+        if 'nextLabel' in stage:
+            text(stage,'nextLabel')
         if i < len(stages)-1:
             event(stage['requires'])
         else:

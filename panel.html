@@ -27,11 +27,14 @@ function render(){
  last=key
  if(role==='gm'){
  let [name,note,gate]=s.step.map(escapeText)
+ const canAdvance=s.ready&&!s.busy&&!s.paused
+ const progress=Math.min(s.total,s.n+1)+'/'+s.total
+ const nextText=canAdvance?progress+' • '+s.nextLabel:'Next story event '+progress
  let routes=s.coordinates.map(([label,code,done])=>
    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);text-transform:uppercase">'+
    '<span>'+escapeText(label)+(done?' ✓':'')+'</span><strong style="font:24px monospace">'+escapeText(code)+'</strong></div>'
  ).join('')
- v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p>'+routes+'<small>CREW / '+escapeText(s.screen)+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(s.total,s.n+1)+'/'+s.total,'next','',!s.ready||s.busy||s.paused)+(s.paused?btn('Resume','pause','blue'):'')+btn('Finish current clip','skip','violet',!s.clipPlaying)+'<details><summary>Manual controls</summary>'+(s.busy&&!s.clipPlaying?btn('Clear stalled cue','skip','violet'):'')+btn('Force next event','override','red',s.n>=s.total)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
+ v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p>'+routes+'<small>CREW / '+escapeText(s.screen)+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn(nextText,'next','',!canAdvance)+(s.paused?btn('Resume','pause','blue'):'')+btn('Finish current clip','skip','violet',!s.clipPlaying)+'<details><summary>Manual controls</summary>'+(s.busy&&!s.clipPlaying?btn('Clear stalled cue','skip','violet'):'')+btn('Force next event','override','red',s.n>=s.total)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
  }else{
  if(target!==JSON.stringify(s.target)){code='';target=JSON.stringify(s.target);s.valid=false}
  let highlight=s.buttons.some(b=>b.location!=="comms"&&b.style==="flash")
