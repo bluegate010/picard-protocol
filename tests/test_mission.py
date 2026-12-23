@@ -147,7 +147,13 @@ class Mission(unittest.TestCase):
         self.drain()
         self.assertEqual(len(self.send()['mail']), 3)
         self.now.return_value += .01
-        self.drain('repair')
+        self.assertTrue(self.send()['mail'][3][2])
+        self.drain('incoming')
+        self.now.return_value += 15
+        self.drain()
+        self.assertTrue(self.send()['mail'][3][2])
+        self.assertEqual(chart()['mode'], 'offline')
+        play(3, 'repair')
         self.assertFalse(self.send()['mail'][3][2])
         play(3)
         self.assertEqual(chart()['mode'], 'online')

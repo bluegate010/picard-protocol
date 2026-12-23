@@ -40,8 +40,8 @@ enter on 874–296. No GM phone notification.
 GM WATCH • FIVE ADVANCES
 1  After both delegates arrive, request components. Physical delivery only.
 2  Check the parts order, then select Geordi confirms repair. The transporter
-   sounds. Three seconds after it finishes, the repair report plays automatically.
-   The crew can reread it in Communications. Five seconds after
+   sounds. Three seconds after it finishes, the computer announces an incoming transmission.
+   The crew taps the flashing Relay entry in Communications to hear the report. Five seconds after
    the crew finishes hearing that report the proximity alert will sound.
    Sensor sweep triggers the emergency call. Let the crew discuss the choice.
    Tapping Send confirmation to relay authorizes the plan immediately. Two seconds

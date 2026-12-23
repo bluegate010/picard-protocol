@@ -531,6 +531,7 @@
       "display": "pinned"
     },
     "repair": {
+      "display": "pinned",
       "onComplete": [
         {
           "after": 5,
@@ -592,8 +593,7 @@
           "reserveAudio": true,
           "actions": [
             {
-              "deliver": "repair",
-              "autoplay": true
+              "deliver": "repair"
             }
           ]
         }
