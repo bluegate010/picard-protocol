@@ -586,7 +586,7 @@
     "pocket": "Pocket universe established.",
     "landing": "Landing sequence engaged. U.S.S. Enterprise descending to the surface of Kolob.",
     "sent": "This is the Federation starship Enterprise. The relay serving Bioscience Outpost M has failed. The settlement is currently operating on limited emergency power. Our chief engineer is investigating, but unless we can restore the power feed, the Federation will have to evacuate all 186 residents.\n\nOur scans indicate you may have power to spare. We are requesting a temporary  power link if you are able to supply it. If a repair proves impossible, we request that you rehouse the residents as new colonists on your planet, where they can re-establish their bio-collections, gardens, and seed banks.\n\nPlease respond on this channel. Enterprise out.",
-    "scan0": "Sensors indicate that BioScience Outpost M has lost power. Lieutenant Commander La Forge has been dispatched to a nearby relay to attempt repairs.\n\nThe nearest habitable planet to Outpost M is Kolob Prime. It displays abundant energy supplies and would be suitable to relocate inhabitants of Outpost M if relay repairs are unsuccessful.",
+    "scan0": "System scan complete. Kolob Prime and Federation Outpost M detected. Outpost M has sent a distress call.",
     "scan1": "Two transporter beacons detected. Signal calibration required.",
     "scan2": "Relay remains offline. Engineering personnel detected at the repair site.",
     "scan3": "Relay operational. Communications and power distribution restored.",
