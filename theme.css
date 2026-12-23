@@ -42,7 +42,7 @@ button{cursor:pointer}button:active{background:#ffeaba}
 button:disabled,.dim{background:#474858;color:#c6c6d2;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:2px}
 .blue{background:var(--iris)}.violet{background:var(--violet)}.red{background:var(--coral)}.bright{background:var(--yellow)}
-.flash{animation:pulse 1.5s steps(1,end) infinite;background:var(--peach)}
+.flash{animation:pulse 1s steps(1,end) infinite;background:var(--peach)}
 @keyframes pulse{50%{background:var(--yellow)}}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,1.2vw,18px)}
 .big button{min-height:17vh;text-align:center;font-size:clamp(24px,3.5vw,56px);margin:0;
@@ -68,7 +68,7 @@ svg.chart{width:100%;max-height:63vh;display:block;font-family:var(--type);text-
 /* Restrict the alert pulse to the connected LCARS rails. */
 .alerting :is(header,aside,footer){
  --peach:#ff765a;--iris:#ff765a;--rose:#ffae69;--orchid:#ffae69;--gold:#ffae69;
- animation:alertBands 1.5s steps(1,end) var(--phase,0s) infinite
+ animation:alertBands 1s steps(1,end) var(--phase,0s) infinite
 }
 @keyframes alertBands{
  50%{--peach:#cf534a;--iris:#cf534a;--rose:#ff8561;--orchid:#ff8561;--gold:#ff8561}
