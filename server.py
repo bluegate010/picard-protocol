@@ -270,7 +270,7 @@ def state(role, a):
         pad = next((r['label'] for r in routes if r['code']=='pad'), '')
         # Lock navigation as soon as the closing clip starts, before its acknowledgment.
         pending = {clip['finish'] for clip in q}
-        transport_complete = any((r['code']=='pad' or r.get('guide')) and r['event'] in done
+        transport_complete = any((r['code']=='pad' or r.get('showComplete')) and r['event'] in done
                                  for r in cfg['routes'])
         flashes = cfg['sensors']['flashWhen']
         sweep = any(matches(rule) for rule in flashes) if isinstance(flashes,list) else matches(flashes)

@@ -207,7 +207,7 @@ class Mission(unittest.TestCase):
                          ['Outpost M','Kolob Prime'] + ['Relay']*4 + ['[Unidentified]'])
         self.assertEqual(self.send(role='gm')['coordinates'], [['gift','832-276',False]])
         self.assertFalse(self.send()['pad'])
-        self.assertTrue(self.send()['guideTransport'])
+        self.assertFalse(self.send()['guideTransport'])
         for code in ('pad','327693','874296','832275'):
             self.assertFalse(self.send('energize',code=code)['valid'])
             self.drain()

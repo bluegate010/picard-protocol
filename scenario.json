@@ -267,7 +267,7 @@
       "gmWhen": {
         "completed": "return"
       },
-      "guide": true
+      "showComplete": true
     }
   ],
   "views": {

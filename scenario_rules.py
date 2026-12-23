@@ -109,6 +109,7 @@ def _validate(cfg):
     for r in cfg['routes']:
         condition(r.get('gmWhen',{}))
         check(type(r.get('guide',False)) is bool, 'invalid route guidance')
+        check(type(r.get('showComplete',False)) is bool, 'invalid route completion flag')
         if r['code']=='pad':
             text(r,'label')
         else:
