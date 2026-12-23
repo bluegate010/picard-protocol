@@ -1,41 +1,58 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Enterprise • __ROLE__</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#06070b;color:#ffd49e;font:600 clamp(16px,2vw,26px) 'Arial Narrow',system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:3vmin}header,footer{display:flex;align-items:center;gap:7px;text-transform:uppercase}header:before,footer:before{content:'';height:32px;background:linear-gradient(90deg,#bcafff 30%,#07080b 30% 31%,#f79b76 31% 65%,#07080b 65% 66%,#ffc076 66%);flex:1;border-radius:30px 0 0 30px}header:after,footer:after{content:'';width:8%;height:32px;background:#ffc076;border-radius:0 30px 30px 0}
-section{margin:8px 0;border-left:clamp(14px,6vw,92px) solid #948bdd;border-radius:36px 0 0 36px;padding:3vmin 0 3vmin 3vmin;min-height:72vh}footer{font:14px monospace;color:#abcaff}footer:before{height:15px}footer:after{height:15px}
-button,input,select{font:inherit;border:0;border-radius:40px;padding:15px 22px;background:#ffb665;color:#0d0b1c;width:100%;margin:5px 0;text-transform:uppercase;text-align:right;touch-action:manipulation}button{cursor:pointer;font-weight:800}button:active{filter:brightness(1.4)}button:disabled,.dim{background:#474858;color:#bebdca}.blue{background:#94bfff}.violet{background:#c3abff}.red{background:#ff8878}.flash{animation:pulse 1s infinite alternate;background:#ff9466}@keyframes pulse{to{background:#ffdf77;box-shadow:0 0 18px #ffc267}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}.big button{min-height:17vh;border-radius:18px 64px 64px 18px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}.big button:before{content:attr(data-id);font:16px monospace;align-self:flex-start}h2{margin:8px 0 20px;text-transform:uppercase;letter-spacing:-.03em}p{color:#c6c3eb}small{display:block;color:#a9baff;font:16px monospace;margin:15px 0}input{text-align:center;letter-spacing:.2em;background:#191b32;border:2px solid #ada4ed;color:white;font-size:34px}article{white-space:pre-line;color:#f4e5cd;font:500 clamp(18px,1.9vw,30px)/1.38 system-ui}svg{width:100%;max-height:54vh}.spin{animation:rotate 12s linear infinite;transform-origin:300px 200px}@keyframes rotate{to{transform:rotate(360deg)}}@media(max-width:580px){.big{grid-template-columns:1fr}.big button{min-height:11vh}button{padding:14px}section{padding-left:12px}}
-.panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw}.panes button{text-align:left;border-radius:12px;padding:16px;font-size:clamp(14px,1.8vw,23px);overflow-wrap:anywhere}.panes small{overflow-wrap:anywhere}
-</style>
-<main><header>Enterprise • __ROLE__</header><section id="view">Linking…</section><footer id="link">Connecting</footer></main>
+<title>USS Enterprise • __ROLE__</title>
+<link rel="stylesheet" href="/theme.css">
+<main class="__ROLE__">
+<header><i></i><i></i><span id="station"></span></header>
+<aside aria-hidden="true"><span>OPS</span><time></time><i></i><i></i></aside>
+<section id="view">Linking…</section>
+<footer><i></i><span id="link">Connecting</span></footer>
+</main>
 <script>
 const role='__ROLE__',v=document.querySelector('#view'),statusBar=document.querySelector('#link')
-let s={},page='Main',code='',last='',busy=false,pending=[],target,enabled=false,active='',finished='',ctx,source,bed,timer
-const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCase()+'" data-op="'+op+'" data-num="'+num+'" class="'+style+'" '+(off?'disabled':'')+'>'+label+'</button>'
+const station=document.querySelector('#station'),clock=document.querySelector('time')
+if(station)station.textContent={crew:'USS Enterprise • Command access',bridge:'USS Enterprise • Main display',gm:'Mission control • GM'}[role]
+function updateClock(){
+ if(clock)clock.textContent=new Date().toTimeString().slice(0,5)
+}
+updateClock()
+let s={},page='Main',code='',last='',busy=false,pending=[],target,active='',finished='',ctx,source,bed,timer
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const controls=location=>s.buttons.filter(b=>b.location===location).map(b=>btn(b.label,b.op,b.style+(location==='footer'?' full-row':''))).join('')
+const btn=(label,op,style='',off=false,num='')=>'<button data-id="'+op.toUpperCase()+'" data-op="'+op+'" data-num="'+num+'" class="'+style+'" '+(off?'disabled':'')+'>'+escapeText(label)+'</button>'
 function render(){
  if(role==='bridge')return bridge()
- let key=[s.rev,page,s.online,s.screen,s.ended].join('|')
+ if(role==='crew'&&s.locked)page='Main'
+ let key=[s.rev,page,s.online,s.screen,s.ended,s.clipPlaying].join('|')
  if(key===last){update();return}
  last=key
  if(role==='gm'){
- let [name,note,gate]=s.step
- v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p><small>CREW / '+s.screen+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(5,s.n+1)+'/5','next','',!s.ready||s.busy||s.paused)+btn(s.paused?'Resume':'Pause','pause','blue')+(s.busy?btn('Finish current clip','skip','violet'):'')+'<details><summary>Manual controls</summary>'+btn('Force next event','override','red',s.n>=5)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
+ let [name,note,gate]=s.step.map(escapeText)
+ let routes=s.coordinates.map(([label,code,done])=>
+   '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);text-transform:uppercase">'+
+   '<span>'+escapeText(label)+(done?' ✓':'')+'</span><strong style="font:24px monospace">'+escapeText(code)+'</strong></div>'
+ ).join('')
+ v.innerHTML='<small>WATCH <span id="time"></span><span id="due"></span> • '+s.online.join(' + ')+' online</small><h2>'+(s.ended?'Mission complete':name)+'</h2><p>'+note+'</p>'+routes+'<small>CREW / '+escapeText(s.screen)+' • '+(s.busy?'Presenting':s.ready?'Ready':'Awaiting '+gate)+'</small>'+btn('Next story event '+Math.min(s.total,s.n+1)+'/'+s.total,'next','',!s.ready||s.busy||s.paused)+(s.paused?btn('Resume','pause','blue'):'')+btn('Finish current clip','skip','violet',!s.clipPlaying)+'<details><summary>Manual controls</summary>'+(s.busy&&!s.clipPlaying?btn('Clear stalled cue','skip','violet'):'')+btn('Force next event','override','red',s.n>=s.total)+s.history.map(([i,t])=>btn('Before '+t,'restore','violet',false,i)).join('')+btn('Reset mission','reset','red')+'</details>'
  }else{
- if(target!==s.target){code='';target=s.target;s.valid=false}
- let flash=s.sweep||s.land||s.mail.some(m=>m[2])
- let html=page==='Main'?'':btn('‹ Main command','home',flash&&page!=='Comms'||s.sweep||s.land?'flash':'violet')
- if(page==='Main')html+='<h2>Command systems</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn('Sensor sweep','scan',s.sweep?'flash':'violet')+btn('Transporter control',s.aligned?'transport':'offline',s.aligned?'':'dim')+btn('Fire phasers','phaser','red')+'</div>'+(s.land?btn('Engage landing sequence','land','flash'):'')
+ if(target!==JSON.stringify(s.target)){code='';target=JSON.stringify(s.target);s.valid=false}
+ let highlight=s.buttons.some(b=>b.location!=="comms"&&b.style==="flash")
+ let commsReady=s.mail.some(m=>m[2])||s.buttons.some(b=>b.location==='comms'&&b.style==='flash')
+ let transportReady=s.guideTransport||(s.pad&&code!=='pad')
+ let flash=s.sweep||highlight||(commsReady&&page!=='Comms')||(transportReady&&page!=='Transporter')
+ let html=page==='Main'?'':btn('‹ Main command','home',flash?'flash':'violet')
+ if(page==='Main')html+='<h2>Command functions</h2><div class="grid big">'+btn('Communications','comms',commsReady?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transport control','transport',transportReady?'flash':'')+controls('main')+controls('footer')+'</div>'
  if(page==='Comms'){
- let inbox=s.mail.slice().reverse().map(([i,t,u])=>btn((u?'● ':'')+t,'play',u?'flash':'blue',false,i)).join('')
- let out=(s.specialists?btn('Contact specialists','specialists','flash'):'')+
- (s.broadcast?btn('Send system-wide distress call response','broadcast','flash'):'')+
- (s.relay?btn('Send message to relay','relay','flash'):'')
- html+='<div class="grid panes"><div><small>INCOMING TRANSMISSIONS</small>'+inbox+'</div><div><small>OUTGOING</small>'+(out||'<small>No open channels</small>')+'</div></div>'
+ let inbox=s.mail.map(([i,t,u])=>btn(t,'play',u?'flash':'blue',false,i)).join('')
+ let out=controls('comms')
+ html+='<h2>Communications</h2><div class="grid panes"><div><small>INCOMING TRANSMISSIONS</small>'+inbox+'</div><div><small>OUTGOING</small>'+(out||'<small>No open channels</small>')+'</div></div>'
  }
  if(page==='Transporter'){
- html+='<h2>Transporter</h2>'+(s.organic?'<p>Biological pattern transport inhibited</p>':'')+(s.pad?'':'<div class="grid">'+[0,1].map(i=>'<input aria-label="Coordinate '+(i+1)+'" inputmode="numeric" maxlength="3" placeholder="000" value="'+(code==='pad'?'':code.slice(i*3,i*3+3))+'">').join('')+'</div>')+(s.pad?btn((code==='pad'?'✓ ':'')+'Kolob transporter pad','pad','blue'):'')+btn('Energize','energize','',true)
+ html+='<h2>Transporter operations</h2>'+(s.warning?'<p>'+escapeText(s.warning)+'</p>':'')+(s.transportComplete?'<p>Transport complete</p>':s.pad?'':'<div class="grid">'+[0,1].map(i=>'<input aria-label="Coordinate '+(i+1)+'" inputmode="numeric" maxlength="3" placeholder="000" value="'+(code==='pad'?'':code.slice(i*3,i*3+3))+'">').join('')+'</div>')+(s.pad?btn((code==='pad'?'✓ ':'')+s.pad,'pad',code==='pad'?'blue':'flash'):'')+btn('Energize','energize','',true)
  }
- v.innerHTML=s.ended?'<h2>Landing sequence engaged</h2>Welcome to Kolob.':html
+ v.innerHTML=html
+ if(s.locked)for(const button of v.querySelectorAll('button')){
+   button.disabled=true
+   button.classList.remove('flash')
+ }
  }
  update()
 }
@@ -43,7 +60,7 @@ function update(){
  let b=v.querySelector('[data-op=energize]')
  if(b)b.disabled=!s.valid||s.busy||s.paused
  let due=document.querySelector('#due')
- if(due)due.textContent=s.countdown?' • '+({sent:'Kolob',repair:'Alert',relay:'Instructions'}[s.countdown[0]])+' in '+s.countdown[1]+'s':''
+ if(due)due.textContent=s.countdowns.map(([label,sec])=>' • '+label+' in '+sec+'s').join('')
  let t=document.querySelector('#time')
  if(t)t.textContent=Math.floor(s.elapsed/60)+':'+String(s.elapsed%60).padStart(2,'0')
 }
@@ -57,7 +74,6 @@ v.oninput=e=>{
 v.onclick=e=>{
  let b=e.target.closest('button');if(!b)return
  let op=b.dataset.op
- if(op==='enable'){enable();return}
  if(['home','comms','transport','pad'].includes(op)){
  if(page==='Comms'&&op==='home')pending.push({op:'leave'})
  page=op==='home'?'Main':op==='comms'?'Comms':'Transporter'
@@ -68,39 +84,134 @@ v.onclick=e=>{
  if(['reset','restore','override'].includes(op)&&!confirm(b.textContent+'?'))return
  pending.push({op,num:Number(b.dataset.num),rev:s.rev,code});sync()
 }
+let playing='',clip=''
+function frameAlert(on,elapsed=0){
+ const frame=document.querySelector('main')
+ if(!frame)return
+ if(on&&!frame.classList.contains('alerting'))frame.style.setProperty('--phase',(-elapsed)+'s')
+ frame.classList.toggle('alerting',on)
+ statusBar.textContent=role==='bridge'&&['suspended','interrupted'].includes(ctx?.state)?'Click anywhere for sound':on?'Proximity alert':s.paused?'Paused':'Systems nominal'
+}
 async function sync(){
  if(busy)return
  busy=true
  let a=pending.shift()||{},requested=code
  let c=new AbortController(),timeout=setTimeout(()=>c.abort(),3000)
  try{
- let r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen:page,code,...a}),signal:c.signal})
+ let r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen:page,code,clip:role==='bridge'&&ctx?.state==='running'?clip:'',playing:role==='bridge'?playing:undefined,...a}),signal:c.signal})
  s=await r.json()
  if(requested!==code)s.valid=false
- statusBar.textContent=s.paused?'Paused':s.busy?'Presentation in progress':'Online • NCC 1701-D'
+ frameAlert(role==='crew'?s.alertElapsed!=null:!!playing,s.alertElapsed)
  render()
- }catch(err){statusBar.textContent='Reconnecting…';console.warn(err)}
+ }catch(err){frameAlert(false);statusBar.textContent='Reconnecting…';console.warn(err)}
  finally{busy=false;clearTimeout(timeout);if(pending.length)sync()}
 }
-const idle='<h2>Stellar cartography</h2><svg viewBox="0 0 800 400"><g fill="none" stroke="#827dc0">'+[50,90,130,170,195].map(r=>'<circle cx="300" cy="200" r="'+r+'"/>').join('')+'<path d="M60 200H540M300 0V400" stroke-dasharray="4 6"/><path class="spin" stroke="#ffb765" stroke-width="3" d="M300 200h190"/></g><circle cx="300" cy="200" r="22" fill="#ffb765"/><circle cx="190" cy="131" r="11" fill="#9fcfff"/><circle cx="450" cy="280" r="6" fill="#dbadff"/><g fill="#abcaff" font-size="17"><text x="95" y="112">KOLOB</text><text x="465" y="285">OUTPOST M</text></g>'+Array.from({length:15},(_,i)=>'<rect x="610" y="'+(25+i*24)+'" width="'+(50+(i*73)%120)+'" height="12" rx="6" fill="'+['#efab7b','#ac9ae2','#87baff'][i%3]+'"/>').join('')+'</svg>'
+// One schematic projection. Only the current state is sent to the bridge.
+function chart(){
+ const data=s.chart
+ if(!data)return ''
+ const {mode,labels}=data
+ const lost=mode==='absent',warning=mode==='wave',linked=mode==='array'
+ // Keep elapsed time outside the render key so polling cannot restart the pass.
+ const crossing=lost&&s.previousMode==='wave'&&s.stageAge<4
+ const color=lost||warning?'#f88':mode==='offline'?'#f96':'#fc6'
+ const text=(x,y,label,size=24,fill='#fc6')=>
+   '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'">'+escapeText(label)+'</text>'
+ const orbits=[90,165,238,316].map(r=>'<ellipse cx="363" cy="234" rx="'+r+'" ry="'+r*.49+'"/>').join('')
+ const marks=Array.from({length:60},(_,i)=>'<path transform="rotate('+i*6+' 363 234)" d="M363 34v'+(i%5?4:10)+'"/>').join('')
+ const links=linked?'M218 165L474 112L569 301Z':'M218 165L474 112L569 301'
+ const rows=data.readings.map(([label,value],i)=>{
+   const y=172+i*103
+   return text(780,y,label,20,'#c9c')+text(780,y+34,value,30,lost?'#99c':'#fd8')+
+     '<path d="M780 '+(y+49)+'h265" stroke="#554665" stroke-width="2"/>'
+ }).join('')
+ return '<h2>Stellar cartography</h2>'+ `
+ <svg class="chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 470" role="img" aria-label="${escapeText(data.status).replaceAll('"','&quot;')}">
+ <g fill="none" stroke="#514768" stroke-width="1.6">
+   <path d="M30 234H704M363 25V437" stroke-dasharray="3 7"/>
+   <g transform="rotate(-12 363 234)">${orbits}</g>
+   <g transform="translate(363 234) rotate(-12) scale(1.74 .89) translate(-363 -234)">${marks}</g>
+ </g>
+ ${lost?'':`
+ <g class="contacts">
+   <path d="${links}" fill="none" stroke="${color}" stroke-width="${linked?4:2}" stroke-dasharray="${linked?'none':'7 6'}"/>
+   <circle cx="363" cy="234" r="25" fill="#fc6"/>
+   <circle cx="363" cy="234" r="31" fill="none" stroke="#f96" stroke-width="2"/>
+   <circle cx="218" cy="165" r="21" fill="#99c"/>
+   <path d="M211 145a21 21 0 0 1 0 40Q232 165 211 145" fill="#c9f"/>
+   <g stroke="#c9c" stroke-width="2" fill="none">
+     <path d="M200 148L145 93H45M474 93L511 56H650M583 316L620 353H711"/>
+     <path d="M474 99l13 13-13 13-13-13Z" fill="${color}"/>
+     <circle cx="569" cy="301" r="14"/><path d="M546 301h46M569 278v46"/>
+   </g>
+   ${text(45,84,labels.planet,26,'#c9f')}${text(520,48,labels.relay,25,color)}${text(620,380,labels.outpost,24,'#c9c')}
+ </g>`}
+ ${warning||crossing?`
+ <defs><clipPath id="plot"><rect width="728" height="470"/></clipPath></defs>
+ <g clip-path="url(#plot)"><path class="${warning?'wave':'passage'}" style="animation-delay:${warning?0:-s.stageAge}s" d="M25 130Q125 230 42 358M44 130Q144 230 61 358M63 130Q163 230 80 358" stroke="#f88" stroke-width="4" fill="none"/></g>`:''}
+ <path fill="#fd8" d="M171 323l33-13-14 32-4-17Z"/>
+ <path d="M177 337L128 389H40" fill="none" stroke="#fc6" stroke-width="2"/>
+ ${text(40,417,labels.ship)}
+ <path d="M737 22V443" stroke="#99c" stroke-width="9"/>
+ <path d="M737 22V117" stroke="${color}" stroke-width="9"/>
+ <path d="M737 117v6" stroke="black" stroke-width="9"/>
+ ${text(780,53,labels.system,24,'#c9c')}
+ ${text(780,97,data.status,35,color)}
+ ${rows}
+ </svg>`
+}
 const url=k=>location.pathname+'/audio/'+k+'.mp3'
 let buffers={},loading={}
 async function load(k){
  if(!loading[k])loading[k]=fetch(url(k)).then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&ctx.decodeAudioData(a)).then(x=>buffers[k]=x).catch(()=>null)
  return loading[k]
 }
-function enable(){
- ctx=new AudioContext();ctx.resume();enabled=true;v.innerHTML=idle
- load('bridge').then(x=>{if(x){bed=ctx.createBufferSource();bed.buffer=x;bed.loop=true;let g=ctx.createGain();g.gain.value=.12;bed.connect(g).connect(ctx.destination);bed.start();bed.volume=g.gain}})
- for(let k of 'incoming archive specialists banana alert pocket landing sent relay distress kolob components repair wave farewell return transport phaser scan0 scan1 scan2 scan3 scan4 scan5 scan6 scan7'.split(' '))load(k)
+// Loop a low, filtered engine rumble when no ambient recording is installed.
+function engineHum(){
+ const rate=ctx.sampleRate
+ const buffer=ctx.createBuffer(1,rate*6,rate)
+ const samples=buffer.getChannelData(0)
+ let slow=0,fast=0
+ for(let i=0;i<samples.length;i++){
+   const noise=Math.random()*2-1
+   slow+=.009*(noise-slow)
+   fast+=.065*(noise-fast)
+   const t=2*Math.PI*i/rate
+   samples[i]=.8*slow+.35*fast+.08*Math.sin(78*t)+.04*Math.sin(117*t)+.035*Math.sin(156*t)
+ }
+ return buffer
+}
+function ambientLevel(){
+ return s.lost||s.ended||s.event?.mute?0:s.event?.id?0.025:.12
+}
+function startAudio(){
+ ctx=new AudioContext()
+ const resume=()=>{
+   if(ctx.state!=='running')ctx.resume().catch(console.warn)
+ }
+ // Keep the display live even when autoplay needs a gesture.
+ for(const type of ['click','keydown'])document.addEventListener(type,resume)
+ ctx.onstatechange=()=>{frameAlert(!!playing);if(ctx.state==='running')bridge()}
+ resume()
+ load(s.ambient).then(x=>{
+   bed=ctx.createBufferSource()
+   bed.buffer=x||engineHum()
+   bed.loop=true
+   const g=ctx.createGain()
+   g.gain.value=ambientLevel()
+   bed.connect(g).connect(ctx.destination)
+   bed.volume=g.gain
+   bed.start()
+ })
+ for(let k of s.clips)load(k)
 }
 function tone(k){
- let dur=k==='phaser'?.65:2.6
+ let dur=k==='shortDown'?.65:2.6
  for(let i=0;i<4;i++){
  let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.06
- o.type=k==='alert'?'triangle':'sine'
- o.frequency.value=(k==='phaser'?1550:k==='alert'?450:260)+i*36
- o.frequency.exponentialRampToValueAtTime((['phaser','pocket'].includes(k)?80:1050)+i*55,t+dur)
+ o.type=k==='warning'?'triangle':'sine'
+ o.frequency.value=(k==='shortDown'?1550:k==='warning'?450:260)+i*36
+ o.frequency.exponentialRampToValueAtTime((['shortDown','longDown'].includes(k)?80:1050)+i*55,t+dur)
  g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+dur)
  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur)
  }
@@ -108,39 +219,60 @@ function tone(k){
 }
 let painted=''
 function show(d){
- let key=JSON.stringify([d,s.ended,s.lost])
+ if(s.showEnding)d=null
+ let key=JSON.stringify([d,s.showEnding,s.lost,s.chart])
  if(key===painted)return
  painted=key
  if(d){
  v.innerHTML='<h2></h2><article></article>';v.firstChild.textContent=d.title;v.lastChild.textContent=d.body
- }else v.innerHTML=s.ended?'<h2>Welcome to Kolob</h2>Landing sequence engaged.':s.lost?'<h2>Subspace contact lost</h2><p>Kolob system • Signal return — none</p>':idle
+ }else{
+ const view=s.showEnding?s.ending:s.lost&&!s.chart?s.lostView:null
+ v.innerHTML=view?'<h2>'+escapeText(view.title)+'</h2><p>'+escapeText(view.body)+'</p>':chart()
+ }
  window.scrollTo(0,0)
 }
 function bridge(){
- if(!enabled){if(!v.querySelector('button'))v.innerHTML=btn('Enable sound • Open bridge','enable');return}
  let e=s.event,id=e?.id||''
- let pin=e&&['archive','distress','kolob','components','repair','wave','farewell','return','specialists','sent','relay'].includes(e.key)
- if(!id||pin)show(s.display)
- if(e&&['incoming','alert','pocket'].includes(e.key))show(s.display|| (e.title?e:null))
- if(bed)bed.volume.value=s.lost||s.ended||e?.key==='landing'||e?.key==='pocket'?0:e? 0.025:.12
+ let pin=e?.display==='pinned'
+ if(s.showEnding||!id||pin)show(s.display)
+ if(e?.display==='overlay')show(s.display||(e.title?e:null))
+ if(!ctx)startAudio()
+ if(ctx.state==='suspended'||ctx.state==='interrupted'){
+   if(!pin&&e&&e.display!=='overlay'&&e.display!=='audioOnly')show(e.title?e:null)
+   return
+ }
+ if(bed)bed.volume.setTargetAtTime(ambientLevel(),ctx.currentTime,.04)
  if(id===active){
  if(id&&finished===id&&!s.paused)pending.push({op:'ack',id})
  return
  }
- active=id;finished='';clearTimeout(timer)
+ if(playing){playing='';frameAlert(false)}
+ clip='';active=id;finished='';clearTimeout(timer)
  if(source){source.onended=null;source.stop();source=null}
  window.speechSynthesis?.cancel()
  if(!id)return
- if(!pin&&!['incoming','alert','pocket'].includes(e.key))show(e.title?e:null)
- const finish=()=>{if(active===id)finished=id}
+ if(!pin&&e.display!=='overlay'&&e.display!=='audioOnly')show(e.title?e:null)
+ const finish=()=>{
+   if(active!==id||finished===id)return
+   finished=id
+   clip=''
+   if(playing===id){
+     playing=''
+     frameAlert(false)
+   }
+   sync()
+ }
  load(e.key).then(buf=>{
  if(active!==id)return
+ clip=id
+ if(e.frameAlert){playing=id;frameAlert(true)}
+ sync()
  if(buf){source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);source.onended=finish;source.start();return}
- let delay=['phaser','transport','banana','alert','pocket'].includes(e.key)?tone(e.key):0
+ let delay=e.tone?tone(e.tone):0
  timer=setTimeout(()=>{
  if(active!==id)return
  if(!e.body){finish();return}
- if(!e.title&&!s.display)show({title:'Computer',body:e.body})
+ if(e.display!=='audioOnly'&&!e.title&&!s.display)show({title:'Computer',body:e.body})
  let ms=Math.max(1800,e.body.length*85)
  timer=setTimeout(finish,ms+2500)
  if(window.speechSynthesis){
@@ -151,4 +283,5 @@ function bridge(){
  })
 }
 setInterval(sync,250);sync()
+setInterval(updateClock,10000)
 </script>
