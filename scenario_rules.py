@@ -99,12 +99,16 @@ def _validate(cfg):
         actions(stage.get('onEnter',[]))
     sensors = cfg['sensors']
     text(sensors,'label')
-    condition(sensors['flashWhen'])
+    flashes = sensors['flashWhen']
+    for rule in flashes if isinstance(flashes,list) else [flashes]:
+        condition(rule)
     check(sensors['rules'][-1]['when']=={}, 'last sensor rule must be unconditional')
     for item in sensors['rules'] + cfg['routes'] + cfg['buttons']:
         condition(item['when'])
         event(item['event'])
     for r in cfg['routes']:
+        condition(r.get('gmWhen',{}))
+        check(type(r.get('guide',False)) is bool, 'invalid route guidance')
         if r['code']=='pad':
             text(r,'label')
         else:

@@ -29,7 +29,8 @@ Choose Back to pairing before connecting physical devices. Reset before play.
 AUTOMATIC SEQUENCE
 Open the archived distress call in Comms. Read messages reopen as text only.
 Main command clears the selection on the MacBook.
-After the call finishes, send the system-wide distress call response.
+After the call, return to Main command and run Sensor sweep. When the computer
+finishes, open Communications and select Hail Kolob Prime.
 Kolob Prime replies five seconds after the broadcast finishes.
 Play the reply to reveal Contact specialists. Select it for the FaceTime prompt.
 The transporter accepts coordinates after that prompt finishes.
@@ -45,7 +46,8 @@ GM WATCH • FIVE ADVANCES
    after the recording ends, the instructions arrive automatically.
 3  Once the cube is complete, establish the pocket universe.
 4  After the silence, send the unidentified transmission. Prepare the box.
-   The stored Kolob pad replaces both coordinate inputs. Select it and energize.
+   After the return message, the crew calibrates the raw coordinates. Enter
+   832-276 and energize. The GM phone shows the answer until transport finishes.
 5  After the reveal and invitation, enable landing. Wait for the computer
    to finish the armed announcement. Engaging landing locks the crew controls.
    Seven seconds later the Bridge welcomes the crew to Kolob. Audio continues.

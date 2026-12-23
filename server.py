@@ -270,7 +270,10 @@ def state(role, a):
         pad = next((r['label'] for r in routes if r['code']=='pad'), '')
         # Lock navigation as soon as the closing clip starts, before its acknowledgment.
         pending = {clip['finish'] for clip in q}
-        pad_used = any(r['code']=='pad' and r['event'] in done for r in cfg['routes'])
+        transport_complete = any((r['code']=='pad' or r.get('guide')) and r['event'] in done
+                                 for r in cfg['routes'])
+        flashes = cfg['sensors']['flashWhen']
+        sweep = any(matches(rule) for rule in flashes) if isinstance(flashes,list) else matches(flashes)
         finishing = q and events.get(q[0]['finish'], {}).get('onComplete', [])
         if alert_started is not None and time.time()-seen.get('bridge',0) < 2:
             out['alertElapsed'] = time.monotonic()-alert_started
@@ -281,8 +284,10 @@ def state(role, a):
                    buttons=[{k:b[k] for k in ('op','label','location','style')} for b in available('buttons')
                             if locked or b['event'] not in pending],
                    warning=views['inhibit']['text'] if matches(views['inhibit']['when']) else '',
-                   pad=pad, padUsed=pad_used and not routes, valid=any(r['code']==a.get('code') for r in routes),
-                   target=[r['event'] for r in routes], sweep=matches(cfg['sensors']['flashWhen']) and sensor_event() not in pending,
+                   pad=pad, transportComplete=transport_complete and not routes,
+                   guideTransport=any(r.get('guide') and r['event'] not in pending for r in routes),
+                   valid=any(r['code']==a.get('code') for r in routes),
+                   target=[r['event'] for r in routes], sweep=sweep and sensor_event() not in pending,
                    sensorLabel=cfg['sensors']['label'])
     else:
         now = s['paused'] or time.time()
@@ -293,6 +298,7 @@ def state(role, a):
             [r['event'], r['code'][:3] + '-' + r['code'][3:], r['event'] in done]
             for r in cfg['routes'] if r['code'] != 'pad'
             and r['when'].get('stage') == step['id'] and gate not in done
+            and matches(r.get('gmWhen',{}))
         ]
         out['clipPlaying'] = bool(playing_id and time.time()-seen.get('bridge',0) < 2)
         out.update(countdowns=[[t['label'],max(0,round(t['due']-now,1))] for t in s['timers']],

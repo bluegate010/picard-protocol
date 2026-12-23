@@ -35,18 +35,18 @@ function render(){
  }else{
  if(target!==JSON.stringify(s.target)){code='';target=JSON.stringify(s.target);s.valid=false}
  let highlight=s.buttons.some(b=>b.location!=="comms"&&b.style==="flash")
- let unread=s.mail.some(m=>m[2])
- let padReady=s.pad&&code!=='pad'
- let flash=s.sweep||highlight||(unread&&page!=='Comms')||(padReady&&page!=='Transporter')
+ let commsReady=s.mail.some(m=>m[2])||s.buttons.some(b=>b.location==='comms'&&b.style==='flash')
+ let transportReady=s.guideTransport||(s.pad&&code!=='pad')
+ let flash=s.sweep||highlight||(commsReady&&page!=='Comms')||(transportReady&&page!=='Transporter')
  let html=page==='Main'?'':btn('‹ Main command','home',flash?'flash':'violet')
- if(page==='Main')html+='<h2>Command functions</h2><div class="grid big">'+btn('Communications','comms',s.mail.some(m=>m[2])?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transport control','transport',padReady?'flash':'')+controls('main')+controls('footer')+'</div>'
+ if(page==='Main')html+='<h2>Command functions</h2><div class="grid big">'+btn('Communications','comms',commsReady?'flash':'blue')+btn(s.sensorLabel,'scan',s.sweep?'flash':'violet')+btn('Transport control','transport',transportReady?'flash':'')+controls('main')+controls('footer')+'</div>'
  if(page==='Comms'){
  let inbox=s.mail.map(([i,t,u])=>btn(t,'play',u?'flash':'blue',false,i)).join('')
  let out=controls('comms')
  html+='<h2>Communications</h2><div class="grid panes"><div><small>INCOMING TRANSMISSIONS</small>'+inbox+'</div><div><small>OUTGOING</small>'+(out||'<small>No open channels</small>')+'</div></div>'
  }
  if(page==='Transporter'){
- html+='<h2>Transporter operations</h2>'+(s.warning?'<p>'+escapeText(s.warning)+'</p>':'')+(s.padUsed?'<p>Transport complete</p>':s.pad?'':'<div class="grid">'+[0,1].map(i=>'<input aria-label="Coordinate '+(i+1)+'" inputmode="numeric" maxlength="3" placeholder="000" value="'+(code==='pad'?'':code.slice(i*3,i*3+3))+'">').join('')+'</div>')+(s.pad?btn((code==='pad'?'✓ ':'')+s.pad,'pad',code==='pad'?'blue':'flash'):'')+btn('Energize','energize','',true)
+ html+='<h2>Transporter operations</h2>'+(s.warning?'<p>'+escapeText(s.warning)+'</p>':'')+(s.transportComplete?'<p>Transport complete</p>':s.pad?'':'<div class="grid">'+[0,1].map(i=>'<input aria-label="Coordinate '+(i+1)+'" inputmode="numeric" maxlength="3" placeholder="000" value="'+(code==='pad'?'':code.slice(i*3,i*3+3))+'">').join('')+'</div>')+(s.pad?btn((code==='pad'?'✓ ':'')+s.pad,'pad',code==='pad'?'blue':'flash'):'')+btn('Energize','energize','',true)
  }
  v.innerHTML=html
  if(s.locked)for(const button of v.querySelectorAll('button')){

@@ -27,6 +27,9 @@ landing.mp3
 sent.mp3
 All stations in the Kolob system, this is the Enterprise responding to the distress call from Outpost M. Our engineer is working at the relay. Does anyone else require assistance? Please respond on this frequency. Enterprise out.
 
+scankolob.mp3
+Sensors indicate that the nearest Class M planet is Kolob Prime. It displays abundant energy supplies and would be suitable to relocate inhabitants of the BioScience Outpost M if necessary.
+
 scan0.mp3
 System scan complete. Planet Kolob and Federation Outpost M detected. Outpost M has sent a distress call. Lieutenant Commander La Forge has been dispatched to attempt repairs.
 
@@ -93,9 +96,13 @@ It’s been a pleasure serving with you. La Forge out.
 return.mp3
 Enterprise? It’s Geordi. Can you hear me?
 
-We had a little help. Kolob had a deflector. Outpost M had another. Nobody had thought to use the relay as a third. Together we built a trilateral deflector array and reversed the polarity of our quantum states. We’re back in our parent universe. Your universe.
+We were able to collaborate with Kolob and Outpost M, to build a trilateral deflector array to reverse the polarity of our quantum states. We’re back in our parent universe.
 
-The transporters still can’t handle organic matter. But I met someone on Kolob who’d like to send you a gift. Sending transporter coordinates now.
+I have to tell you something. This universe we were part of turned out to be connected to many other worlds. Whole civilizations.
+
+We were offered sanctuary on an amazing planet. Time passes differently here. The high councilor there introduced us to his beautiful world. When he learned that we were attempting to return to our parent universe, he presented me with a gift for the crew of the Enterprise.
+
+Now, the transporters still can’t handle organic matter, but I’ll send you the gift. The raw transporter coordinates are 327-693. Calibrate against the Kolobian coordinate system. 4-Left, 2-Right.
 
 relay.mp3
 Enterprise to relay. We authorize the pocket universe. Protect Kolob and Outpost M. Send us your instructions. Enterprise out.
