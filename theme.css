@@ -85,3 +85,8 @@ svg.chart{width:100%;max-height:63vh;display:block;font-family:var(--type);text-
  .panes{gap:8px}.panes small{font-size:16px}
  header{font-size:clamp(16px,5vw,23px)}
 }
+.bridge,.bridge *{cursor:none}
+.crew #expand{font:inherit;font-size:clamp(16px,2vw,25px);width:auto;min-height:44px;
+ padding:6px 14px;margin:0;border-radius:22px;text-align:center;white-space:nowrap}
+.crew:has(#expand:not([hidden])) header i{display:none}
+@media(max-width:600px){.crew header:has(#expand:not([hidden])){flex-wrap:wrap}}

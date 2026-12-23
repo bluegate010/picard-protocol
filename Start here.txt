@@ -21,6 +21,12 @@ Keep all devices awake and the bridge tab visible. Use a separate phone for Face
    If speech is unavailable, read the displayed script. Missing bridge.mp3 uses a synthesized hum.
    Edit scenario.json for script or coordinate changes, then restart and reset.
 
+IPAD FULL SCREEN
+Open the Crew QR link and tap Full screen in the header. If unavailable, open
+the same Crew URL in Safari. Use Share > Add to Home Screen, enable Open as
+Web App if offered, tap Add, and open the icon. Close the original Crew tab.
+Restarting the server changes the URL. Pair again and replace any old shortcut.
+
 SINGLE-TAB REHEARSAL
 On the Mac pairing screen, select DEBUG • OPEN ALL THREE VIEWS. Use Crew and GM alongside it. These panels control the live session
 and count as connected devices. Close other Bridge tabs to avoid duplicate audio.

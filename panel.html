@@ -1,4 +1,5 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>USS Enterprise • __ROLE__</title>
 <link rel="stylesheet" href="/theme.css">
 <main class="__ROLE__">
@@ -11,6 +12,23 @@
 const role='__ROLE__',v=document.querySelector('#view'),statusBar=document.querySelector('#link')
 const station=document.querySelector('#station'),clock=document.querySelector('time')
 if(station)station.textContent={crew:'USS Enterprise • Command access',bridge:'USS Enterprise • Main display',gm:'Mission control • GM'}[role]
+if(role==='crew' && window.self===window.top && !navigator.standalone){
+ const root=document.documentElement
+ const expand=document.createElement('button')
+ expand.id='expand'
+ expand.textContent='Full screen'
+ station.after(expand)
+ const update=()=>{expand.hidden=!!(document.fullscreenElement||document.webkitFullscreenElement)}
+ const fallback=()=>alert('Full screen unavailable. Open this Crew link in Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if offered, tap Add, and launch the icon.')
+ expand.onclick=async()=>{
+   const request=root.requestFullscreen||root.webkitRequestFullscreen
+   if(!request)return fallback()
+   try{await request.call(root);update()}catch{fallback()}
+ }
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,update)
+ document.addEventListener('webkitfullscreenerror',fallback)
+ update()
+}
 function updateClock(){
  if(clock)clock.textContent=new Date().toTimeString().slice(0,5)
 }
